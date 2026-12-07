@@ -1,0 +1,555 @@
+[
+  {
+    "codigo": "ALM000001",
+    "numero": 1,
+    "nome": "ADAPTADOR 1/2POL X 1/4POL PORCA ANILHA",
+    "categoria": "EST",
+    "fotos": [
+      {
+        "arquivo": "ALM000001-1.jpg",
+        "nome_original": "ADAPTADOR  12POL  X 14POL  PORCA ANILHA (1).jpeg",
+        "ordem": 1
+      },
+      {
+        "arquivo": "ALM000001-2.jpg",
+        "nome_original": "ADAPTADOR  12POL  X 14POL  PORCA ANILHA (2).jpeg",
+        "ordem": 2
+      }
+    ]
+  },
+  {
+    "codigo": "ALM000002",
+    "numero": 2,
+    "nome": "ANTENA OMNI DIRECIONAL",
+    "categoria": "EST",
+    "fotos": [
+      {
+        "arquivo": "ALM000002-1.jpg",
+        "nome_original": "ANTENA  OMNI DIRECIONAL.jpeg",
+        "ordem": 1
+      }
+    ]
+  },
+  {
+    "codigo": "ALM000003",
+    "numero": 3,
+    "nome": "ANTENA OMNI DIRECIONAL MINI",
+    "categoria": "EST",
+    "fotos": [
+      {
+        "arquivo": "ALM000003-1.jpg",
+        "nome_original": "ANTENA OMNI DIRECIONAL MINI.jpeg",
+        "ordem": 1
+      }
+    ]
+  },
+  {
+    "codigo": "ALM000004",
+    "numero": 4,
+    "nome": "BARREIRA ZBX 221-01",
+    "categoria": "EST",
+    "fotos": [
+      {
+        "arquivo": "ALM000004-1.jpg",
+        "nome_original": "BARREIRA ZBX 221-01 (1).jpeg",
+        "ordem": 1
+      },
+      {
+        "arquivo": "ALM000004-2.jpg",
+        "nome_original": "BARREIRA ZBX 221-01 (2).jpeg",
+        "ordem": 2
+      }
+    ]
+  },
+  {
+    "codigo": "ALM000005",
+    "numero": 5,
+    "nome": "BATERIA TDL 7,2V",
+    "categoria": "MNT",
+    "fotos": [
+      {
+        "arquivo": "ALM000005-1.jpg",
+        "nome_original": "BATERIA TDL 7,2V.jpeg",
+        "ordem": 1
+      }
+    ]
+  },
+  {
+    "codigo": "ALM000006",
+    "numero": 6,
+    "nome": "BORNE FUSÍVEL",
+    "categoria": "EST",
+    "fotos": [
+      {
+        "arquivo": "ALM000006-1.jpg",
+        "nome_original": "BORNE FUSÍVEL (1).jpeg",
+        "ordem": 1
+      },
+      {
+        "arquivo": "ALM000006-2.jpg",
+        "nome_original": "BORNE FUSÍVEL (2).jpeg",
+        "ordem": 2
+      },
+      {
+        "arquivo": "ALM000006-3.jpg",
+        "nome_original": "BORNE FUSÍVEL (3).jpeg",
+        "ordem": 3
+      }
+    ]
+  },
+  {
+    "codigo": "ALM000007",
+    "numero": 7,
+    "nome": "CONTROLADOR DE CARGA 2410",
+    "categoria": "MNT",
+    "fotos": [
+      {
+        "arquivo": "ALM000007-1.jpg",
+        "nome_original": "CONTROLADOR DE CARGA 2410 (1).jpeg",
+        "ordem": 1
+      },
+      {
+        "arquivo": "ALM000007-2.jpg",
+        "nome_original": "CONTROLADOR DE CARGA 2410 (2).jpeg",
+        "ordem": 2
+      }
+    ]
+  },
+  {
+    "codigo": "ALM000008",
+    "numero": 8,
+    "nome": "DPS SINE TAMER ST-PCMF1P2-DIN",
+    "categoria": "EST",
+    "fotos": [
+      {
+        "arquivo": "ALM000008-1.jpg",
+        "nome_original": "DPS SINE TAMER ST-PCMF1P2-DIN (2).jpeg",
+        "ordem": 1
+      },
+      {
+        "arquivo": "ALM000008-2.jpg",
+        "nome_original": "DPS SINE TAMER ST-PCMF1P2-DIN.jpeg",
+        "ordem": 2
+      }
+    ]
+  },
+  {
+    "codigo": "ALM000009",
+    "numero": 9,
+    "nome": "DPS SINE TAMER ST-SP1P2-P",
+    "categoria": "EST",
+    "fotos": [
+      {
+        "arquivo": "ALM000009-1.jpg",
+        "nome_original": "DPS SINE TAMER ST-SP1P2-P.jpeg",
+        "ordem": 1
+      }
+    ]
+  },
+  {
+    "codigo": "ALM000010",
+    "numero": 10,
+    "nome": "DPS SINE TAMER ST-SVSW125DC3",
+    "categoria": "EST",
+    "fotos": [
+      {
+        "arquivo": "ALM000010-1.jpg",
+        "nome_original": "DPS SINE TAMER ST-SVSW125DC3 (2).jpeg",
+        "ordem": 1
+      },
+      {
+        "arquivo": "ALM000010-2.jpg",
+        "nome_original": "DPS SINE TAMER ST-SVSW125DC3.jpeg",
+        "ordem": 2
+      }
+    ]
+  },
+  {
+    "codigo": "ALM000011",
+    "numero": 11,
+    "nome": "FONTE 13.8V PAINEL AC",
+    "categoria": "EST",
+    "fotos": [
+      {
+        "arquivo": "ALM000011-1.jpg",
+        "nome_original": "FONTE 13.8V PAINEL AC (1).jpeg",
+        "ordem": 1
+      },
+      {
+        "arquivo": "ALM000011-2.jpg",
+        "nome_original": "FONTE 13.8V PAINEL AC (2).jpeg",
+        "ordem": 2
+      },
+      {
+        "arquivo": "ALM000011-3.jpg",
+        "nome_original": "FONTE 13.8V PAINEL AC (3).jpeg",
+        "ordem": 3
+      },
+      {
+        "arquivo": "ALM000011-4.jpg",
+        "nome_original": "FONTE 13.8V PAINEL AC (4).jpeg",
+        "ordem": 4
+      }
+    ]
+  },
+  {
+    "codigo": "ALM000012",
+    "numero": 12,
+    "nome": "FONTE DE ALIMENTAÇÃO 13.8V PAINEL AC",
+    "categoria": "EST",
+    "fotos": [
+      {
+        "arquivo": "ALM000012-1.jpg",
+        "nome_original": "FONTE DE ALIMENTAÇÃO 13.8V PAINEL AC (1).jpeg",
+        "ordem": 1
+      },
+      {
+        "arquivo": "ALM000012-2.jpg",
+        "nome_original": "FONTE DE ALIMENTAÇÃO 13.8V PAINEL AC (2).jpeg",
+        "ordem": 2
+      }
+    ]
+  },
+  {
+    "codigo": "ALM000013",
+    "numero": 13,
+    "nome": "GEL BOX",
+    "categoria": "EST",
+    "fotos": [
+      {
+        "arquivo": "ALM000013-1.jpg",
+        "nome_original": "GEL BOX.jpeg",
+        "ordem": 1
+      }
+    ]
+  },
+  {
+    "codigo": "ALM000014",
+    "numero": 14,
+    "nome": "ISOLADOR DE SINAL SENSE",
+    "categoria": "EST",
+    "fotos": [
+      {
+        "arquivo": "ALM000014-1.jpg",
+        "nome_original": "ISOLADOR DE SINAL SENSE (1).jpeg",
+        "ordem": 1
+      },
+      {
+        "arquivo": "ALM000014-2.jpg",
+        "nome_original": "ISOLADOR DE SINAL SENSE (2).jpeg",
+        "ordem": 2
+      },
+      {
+        "arquivo": "ALM000014-3.jpg",
+        "nome_original": "ISOLADOR DE SINAL SENSE (3).jpeg",
+        "ordem": 3
+      },
+      {
+        "arquivo": "ALM000014-4.jpg",
+        "nome_original": "ISOLADOR DE SINAL SENSE (5).jpeg",
+        "ordem": 4
+      },
+      {
+        "arquivo": "ALM000014-5.jpg",
+        "nome_original": "ISOLADOR DE SINAL SENSE (6).jpeg",
+        "ordem": 5
+      }
+    ]
+  },
+  {
+    "codigo": "ALM000015",
+    "numero": 15,
+    "nome": "ISOLAODR PHOENIX CONTACT",
+    "categoria": "EST",
+    "fotos": [
+      {
+        "arquivo": "ALM000015-1.jpg",
+        "nome_original": "ISOLAODR PHOENIX CONTACT.jpeg",
+        "ordem": 1
+      }
+    ]
+  },
+  {
+    "codigo": "ALM000016",
+    "numero": 16,
+    "nome": "MANIFOLD COM OS TAMPOES",
+    "categoria": "EST",
+    "fotos": [
+      {
+        "arquivo": "ALM000016-1.jpg",
+        "nome_original": "MANIFOLD COM OS TAMPOES.jpeg",
+        "ordem": 1
+      }
+    ]
+  },
+  {
+    "codigo": "ALM000017",
+    "numero": 17,
+    "nome": "MANIFOLD TDL",
+    "categoria": "EST",
+    "fotos": [
+      {
+        "arquivo": "ALM000017-1.jpg",
+        "nome_original": "MANIFOLD TDL (1).jpeg",
+        "ordem": 1
+      },
+      {
+        "arquivo": "ALM000017-2.jpg",
+        "nome_original": "MANIFOLD TDL (2).jpeg",
+        "ordem": 2
+      }
+    ]
+  },
+  {
+    "codigo": "ALM000018",
+    "numero": 18,
+    "nome": "NIPLE INOX 1 2 POL",
+    "categoria": "EST",
+    "fotos": [
+      {
+        "arquivo": "ALM000018-1.jpg",
+        "nome_original": "NIPLE INOX  1 2 POL.jpeg",
+        "ordem": 1
+      },
+      {
+        "arquivo": "ALM000018-2.jpg",
+        "nome_original": "NIPLE INOX 1 2 POL.jpeg",
+        "ordem": 2
+      }
+    ]
+  },
+  {
+    "codigo": "ALM000019",
+    "numero": 19,
+    "nome": "PARAFUSO TAMPA TDL",
+    "categoria": "EST",
+    "fotos": [
+      {
+        "arquivo": "ALM000019-1.jpg",
+        "nome_original": "PARAFUSO TAMPA TDL.jpeg",
+        "ordem": 1
+      }
+    ]
+  },
+  {
+    "codigo": "ALM000020",
+    "numero": 20,
+    "nome": "PEPERL FUCHS",
+    "categoria": "EST",
+    "fotos": [
+      {
+        "arquivo": "ALM000020-1.jpg",
+        "nome_original": "PEPERL FUCHS (2).jpeg",
+        "ordem": 1
+      }
+    ]
+  },
+  {
+    "codigo": "ALM000021",
+    "numero": 21,
+    "nome": "PEPPERL FUCHS",
+    "categoria": "EST",
+    "fotos": [
+      {
+        "arquivo": "ALM000021-1.jpg",
+        "nome_original": "PEPPERL FUCHS (1).jpeg",
+        "ordem": 1
+      }
+    ]
+  },
+  {
+    "codigo": "ALM000022",
+    "numero": 22,
+    "nome": "RELÉ VAC 220 VOLTS",
+    "categoria": "EST",
+    "fotos": [
+      {
+        "arquivo": "ALM000022-1.jpg",
+        "nome_original": "RELÉ VAC 220 VOLTS (1).jpeg",
+        "ordem": 1
+      },
+      {
+        "arquivo": "ALM000022-2.jpg",
+        "nome_original": "RELÉ VAC 220 VOLTS (2).jpeg",
+        "ordem": 2
+      },
+      {
+        "arquivo": "ALM000022-3.jpg",
+        "nome_original": "RELÉ VAC 220 VOLTS (3).jpeg",
+        "ordem": 3
+      }
+    ]
+  },
+  {
+    "codigo": "ALM000023",
+    "numero": 23,
+    "nome": "SENSOR DE PRESSAO 0-10BAR",
+    "categoria": "EST",
+    "fotos": [
+      {
+        "arquivo": "ALM000023-1.jpg",
+        "nome_original": "SENSOR DE PRESSAO 0-10BAR (1).jpeg",
+        "ordem": 1
+      },
+      {
+        "arquivo": "ALM000023-2.jpg",
+        "nome_original": "SENSOR DE PRESSAO 0-10BAR (2).jpeg",
+        "ordem": 2
+      }
+    ]
+  },
+  {
+    "codigo": "ALM000024",
+    "numero": 24,
+    "nome": "SENSOR DE PRESSAO 0-10BAR TDL",
+    "categoria": "EST",
+    "fotos": [
+      {
+        "arquivo": "ALM000024-1.jpg",
+        "nome_original": "SENSOR DE PRESSAO 0-10BAR TDL (1).jpeg",
+        "ordem": 1
+      },
+      {
+        "arquivo": "ALM000024-2.jpg",
+        "nome_original": "SENSOR DE PRESSAO 0-10BAR TDL (2).jpeg",
+        "ordem": 2
+      },
+      {
+        "arquivo": "ALM000024-3.jpg",
+        "nome_original": "SENSOR DE PRESSAO 0-10BAR TDL (3).jpeg",
+        "ordem": 3
+      }
+    ]
+  },
+  {
+    "codigo": "ALM000025",
+    "numero": 25,
+    "nome": "SENSOR DE PRESSAO 0-40BAR",
+    "categoria": "EST",
+    "fotos": [
+      {
+        "arquivo": "ALM000025-1.jpg",
+        "nome_original": "SENSOR DE PRESSAO 0-40BAR (1).jpeg",
+        "ordem": 1
+      },
+      {
+        "arquivo": "ALM000025-2.jpg",
+        "nome_original": "SENSOR DE PRESSAO 0-40BAR (2).jpeg",
+        "ordem": 2
+      }
+    ]
+  },
+  {
+    "codigo": "ALM000026",
+    "numero": 26,
+    "nome": "SENSOR DE PRESSÃO 0-35BAR",
+    "categoria": "EST",
+    "fotos": [
+      {
+        "arquivo": "ALM000026-1.jpg",
+        "nome_original": "SENSOR DE PRESSÃO 0-35BAR (1).jpeg",
+        "ordem": 1
+      },
+      {
+        "arquivo": "ALM000026-2.jpg",
+        "nome_original": "SENSOR DE PRESSÃO 0-35BAR (2).jpeg",
+        "ordem": 2
+      },
+      {
+        "arquivo": "ALM000026-3.jpg",
+        "nome_original": "SENSOR DE PRESSÃO 0-35BAR (3).jpeg",
+        "ordem": 3
+      },
+      {
+        "arquivo": "ALM000026-4.jpg",
+        "nome_original": "SENSOR DE PRESSÃO 0-35BAR (4).jpeg",
+        "ordem": 4
+      }
+    ]
+  },
+  {
+    "codigo": "ALM000027",
+    "numero": 27,
+    "nome": "Sensor diferencial de filtro -1 a 1 kgf",
+    "categoria": "EST",
+    "fotos": [
+      {
+        "arquivo": "ALM000027-1.jpg",
+        "nome_original": "Sensor diferencial de filtro -1 a 1 kgf (1).jpeg",
+        "ordem": 1
+      },
+      {
+        "arquivo": "ALM000027-2.jpg",
+        "nome_original": "Sensor diferencial de filtro -1 a 1 kgf (2).jpeg",
+        "ordem": 2
+      }
+    ]
+  },
+  {
+    "codigo": "ALM000028",
+    "numero": 28,
+    "nome": "SENSOR MAGNÉTICO SHUT OFF",
+    "categoria": "EST",
+    "fotos": [
+      {
+        "arquivo": "ALM000028-1.jpg",
+        "nome_original": "SENSOR MAGNÉTICO SHUT OFF (1).jpeg",
+        "ordem": 1
+      },
+      {
+        "arquivo": "ALM000028-2.jpg",
+        "nome_original": "SENSOR MAGNÉTICO SHUT OFF (2).jpeg",
+        "ordem": 2
+      }
+    ]
+  },
+  {
+    "codigo": "ALM000029",
+    "numero": 29,
+    "nome": "TAMPA TDL",
+    "categoria": "EST",
+    "fotos": [
+      {
+        "arquivo": "ALM000029-1.jpg",
+        "nome_original": "TAMPA TDL.jpeg",
+        "ordem": 1
+      }
+    ]
+  },
+  {
+    "codigo": "ALM000030",
+    "numero": 30,
+    "nome": "TAMPAO INOX BUJAO 1/2 POL",
+    "categoria": "EST",
+    "fotos": [
+      {
+        "arquivo": "ALM000030-1.jpg",
+        "nome_original": "TAMPAO INOX BUJAO 1 2 POL.jpeg",
+        "ordem": 1
+      }
+    ]
+  },
+  {
+    "codigo": "ALM000031",
+    "numero": 31,
+    "nome": "TDL",
+    "categoria": "MNT",
+    "fotos": [
+      {
+        "arquivo": "ALM000031-1.jpg",
+        "nome_original": "TDL (1).jpeg",
+        "ordem": 1
+      },
+      {
+        "arquivo": "ALM000031-2.jpg",
+        "nome_original": "TDL (2).jpeg",
+        "ordem": 2
+      },
+      {
+        "arquivo": "ALM000031-3.jpg",
+        "nome_original": "TDL (3).jpeg",
+        "ordem": 3
+      }
+    ]
+  }
+]

@@ -1,0 +1,20 @@
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router";
+import "@fontsource/fira-sans/400.css";
+import "@fontsource/fira-sans/500.css";
+import "@fontsource/fira-sans/600.css";
+import "./estilos/tokens.css";
+import "./estilos/base.css";
+import { SessaoProvider } from "./sessao";
+import { App } from "./App";
+
+createRoot(document.getElementById("raiz")!).render(
+  <StrictMode>
+    <BrowserRouter>
+      <SessaoProvider>
+        <App />
+      </SessaoProvider>
+    </BrowserRouter>
+  </StrictMode>,
+);

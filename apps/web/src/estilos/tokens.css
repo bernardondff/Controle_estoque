@@ -1,0 +1,30 @@
+/* Tokens da identidade visual (CLAUDE.md §9). O manual de IDV oficial prevalece quando chegar. */
+:root {
+  --marca-marinho: #28285C;
+  --marca-azul: #0079BC;
+  --fundo: #F1F3F6;
+  --cartao: #FFFFFF;
+  --borda: #E2E6EB;
+  --texto: #1A1D26;
+  --texto-suave: #5B6573;
+  --acao: #0079BC;
+  --acao-hover: #28285C;
+  --ok: #39753A;
+  --critico: #FF8D03;
+  --critico-texto: #1A1A1A;
+  --zerado: #B44043;
+  --alerta: #DF4B30;
+  --mnt: #28285C;
+
+  --fonte: "Fira Sans", system-ui, sans-serif;
+  --raio-p: 6px;
+  --raio-m: 10px;
+  --cab-alt: 64px;
+  --barra-inf-alt: 64px;
+  --largura-max: 1440px;
+  --toque: 44px;
+}
+
+@media (max-width: 639px) {
+  :root { --cab-alt: 56px; }
+}

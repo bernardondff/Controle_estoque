@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Proposta etapa 1 — cabeçalho e navegação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --marca-marinho:#28285C; --marca-azul:#0079BC;
+  --fundo:#F1F3F6; --cartao:#FFFFFF; --borda:#E2E6EB;
+  --texto:#1A1D26; --texto-suave:#5B6573;
+  --acao:#0079BC; --acao-hover:#28285C;
+  --ok:#39753A; --critico:#FF8D03; --zerado:#B44043; --alerta:#DF4B30; --mnt:#28285C;
+  --raio-p:6px; --raio-m:10px;
+  --cab-alt:64px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Fira Sans",system-ui,sans-serif;font-size:16px;line-height:1.45;color:var(--texto);background:var(--fundo)}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--marca-azul);outline-offset:2px}
+.cab :focus-visible{outline-color:#fff}
+
+/* Aviso de protótipo */
+.aviso{background:#FFF7E6;border-bottom:1px solid #F3D9A6;color:#5A4410;font-size:13px;padding:6px 16px;text-align:center}
+
+/* ---------- Cabeçalho ---------- */
+.cab{background:linear-gradient(90deg,var(--marca-marinho),var(--marca-azul));color:#fff}
+.cab-in{height:var(--cab-alt);max-width:1440px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:20px}
+.marca{display:flex;align-items:center;gap:14px;min-width:0}
+.logo-reserva{width:132px;height:36px;border:1.5px dashed rgba(255,255,255,.7);border-radius:4px;display:grid;place-items:center;font-size:13px;color:rgba(255,255,255,.9);flex:none}
+.produto{font-weight:500;font-size:16px;line-height:1.15;padding-left:14px;border-left:1px solid rgba(255,255,255,.35);white-space:nowrap}
+.produto small{display:block;font-weight:400;font-size:13px;opacity:.8}
+
+/* Leitor no cabeçalho (desktop) */
+.leitor{flex:1;max-width:520px;margin:0 auto;display:flex;height:44px;background:#fff;border-radius:var(--raio-p);box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.leitor label{display:flex;align-items:center;gap:10px;flex:1;padding:0 12px;color:var(--texto-suave);cursor:text}
+.leitor input{border:0;outline:0;flex:1;min-width:0;font-size:16px;color:var(--texto);background:transparent}
+.leitor input::placeholder{color:#7A8494}
+.leitor .tecla{font-size:13px;color:var(--texto-suave);border:1px solid var(--borda);border-radius:4px;padding:1px 6px;white-space:nowrap}
+.leitor .cam{display:flex;align-items:center;gap:8px;border:0;border-left:1px solid var(--borda);background:#F7F9FB;color:var(--marca-marinho);padding:0 14px;border-radius:0 var(--raio-p) var(--raio-p) 0;font-weight:500;cursor:pointer}
+.leitor .cam:hover{background:#EAF3FA}
+
+.cab-dir{display:flex;align-items:center;gap:14px;margin-left:auto}
+.relogio{font-variant-numeric:tabular-nums;font-size:14px;opacity:.9;white-space:nowrap;text-align:right;line-height:1.2}
+.relogio small{display:block;font-size:13px;opacity:.85}
+.selo{display:flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 10px;border-radius:18px;background:var(--alerta);color:#fff;border:0;font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums;white-space:nowrap}
+.selo svg.i{width:18px;height:18px}
+.usuario{display:flex;align-items:center;gap:10px;height:44px;padding:0 8px 0 4px;border:0;background:rgba(255,255,255,.12);border-radius:22px;cursor:pointer;color:#fff;text-align:left}
+.usuario .av{width:36px;height:36px;border-radius:50%;background:#fff;color:var(--marca-marinho);display:grid;place-items:center;font-weight:600;font-size:14px}
+.usuario .nm{font-size:14px;line-height:1.15}
+.usuario .nm small{display:block;font-size:13px;opacity:.85}
+.usuario svg.i{width:18px;height:18px;opacity:.85}
+
+/* ---------- Abas (desktop) ---------- */
+.abas{background:var(--fundo);border-bottom:1px solid var(--borda)}
+.abas ul{list-style:none;margin:0 auto;padding:0 20px;max-width:1440px;display:flex;gap:2px}
+.abas a{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:116px;padding:10px 16px 9px;color:var(--texto-suave);text-decoration:none;font-size:14px;font-weight:500;border-bottom:3px solid transparent;border-radius:var(--raio-p) var(--raio-p) 0 0}
+.abas a:hover{color:var(--marca-marinho);background:rgba(255,255,255,.6)}
+.abas a[aria-current=page]{background:#fff;color:var(--marca-azul);border-bottom-color:var(--marca-marinho)}
+.abas .admin{margin-left:auto}
+.abas .admin a{min-width:0}
+.abas .so-admin{font-size:13px;font-weight:400;color:var(--texto-suave)}
+
+/* ---------- Conteúdo (esboço da etapa 2, só para contexto) ---------- */
+main{max-width:1440px;margin:0 auto;padding:20px 20px 40px}
+.topo{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.topo h1{font-size:24px;font-weight:600;margin:0;color:var(--marca-marinho)}
+.topo p{margin:0;color:var(--texto-suave);font-size:14px}
+.filtros{display:flex;gap:8px;margin-left:auto}
+.chip{height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--borda);background:#fff;font-size:14px;cursor:pointer;color:var(--texto)}
+.chip[aria-pressed=true]{background:var(--marca-marinho);border-color:var(--marca-marinho);color:#fff}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{background:var(--cartao);border:1px solid var(--borda);border-radius:var(--raio-m);overflow:hidden;display:flex;flex-direction:column}
+.card img{width:100%;aspect-ratio:4/3;object-fit:cover;background:#E9EDF2;display:block}
+.card .corpo{padding:10px 12px 12px;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:start}
+.card h2{font-size:15px;font-weight:500;margin:0;line-height:1.3}
+.cod{font-size:13px;color:var(--texto-suave);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.saldo{grid-row:1/3;grid-column:2;text-align:right;font-weight:600;font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+.saldo small{display:block;font-size:13px;font-weight:400;color:var(--texto-suave);margin-top:2px}
+.pilula{display:inline-block;margin-top:8px;font-size:13px;font-weight:600;padding:2px 10px;border-radius:11px}
+.p-ok{background:var(--ok);color:#fff}.p-critico{background:var(--critico);color:#1A1A1A}.p-zerado{background:var(--zerado);color:#fff}
+.p-mnt{background:var(--mnt);color:#fff}
+
+/* ---------- Celular ---------- */
+.barra-inf{display:none}
+.so-cel{display:none}
+@media (max-width:1023px){ .relogio,.produto{display:none} }
+@media (max-width:639px){
+  :root{--cab-alt:56px}
+  .cab-in{padding:0 12px;gap:10px}
+  .logo-reserva{width:104px;height:30px;font-size:13px}
+  .leitor,.abas,.usuario .nm,.usuario>svg.i{display:none}
+  .usuario{padding:4px;background:transparent;height:44px}
+  .selo{height:34px;padding:0 10px 0 8px}
+  .so-cel{display:inline}
+  .so-desk{display:none}
+  main{padding:14px 12px calc(96px + env(safe-area-inset-bottom))}
+  .topo h1{font-size:22px}
+  .filtros{margin-left:0;width:100%}
+  .grade{grid-template-columns:1fr;gap:10px}
+  .card{flex-direction:row}
+  .card img{width:112px;aspect-ratio:4/3;height:auto;align-self:stretch;object-fit:cover}
+  .card .corpo{flex:1;padding:10px 12px}
+  .saldo{font-size:28px}
+
+  .barra-inf{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:10;
+    background:#fff;border-top:1px solid var(--borda);padding:0 4px env(safe-area-inset-bottom);height:calc(64px + env(safe-area-inset-bottom))}
+  .barra-inf a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:500;color:var(--texto-suave);text-decoration:none;min-height:44px;position:relative}
+  .barra-inf a[aria-current=page]{color:var(--marca-azul)}
+  .barra-inf a[aria-current=page]::after{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--marca-marinho)}
+  .barra-inf .ler{color:var(--marca-marinho)}
+  .barra-inf .ler .disco{width:60px;height:60px;margin-top:-26px;border-radius:50%;background:var(--acao);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 5px #fff,0 3px 10px rgba(40,40,92,.25)}
+  .barra-inf .ler .disco svg.i{width:28px;height:28px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-pacote" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"/><path d="m7.5 4.27 9 5.15"/></symbol>
+  <symbol id="i-ler" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></symbol>
+  <symbol id="i-mov" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol>
+  <symbol id="i-mnt" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol>
+  <symbol id="i-cad" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 12h8"/><path d="M12 8v8"/></symbol>
+  <symbol id="i-mais" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-desce" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+</svg>
+
+<div class="aviso">Proposta de layout · etapa 1 · logo e saldos ilustrativos</div>
+
+<header class="cab">
+  <div class="cab-in">
+    <div class="marca">
+      <div class="logo-reserva" role="img" aria-label="Logo SCGÁS (provisório)">logo SCGÁS</div>
+      <div class="produto">Almoxarifado<small>Telemetria</small></div>
+    </div>
+
+    <form class="leitor" role="search" onsubmit="return false">
+      <label>
+        <svg class="i"><use href="#i-ler"/></svg>
+        <input id="campo-leitor" type="text" inputmode="search" autocomplete="off" placeholder="Ler código ou buscar item" aria-label="Ler código ou buscar item">
+        <span class="tecla">leitor USB</span>
+      </label>
+      <button type="button" class="cam"><svg class="i"><use href="#i-cam"/></svg>Câmera</button>
+    </form>
+
+    <div class="cab-dir">
+      <div class="relogio">07/12/2026<small>14:32</small></div>
+      <button class="selo" aria-label="3 itens críticos ou zerados"><svg class="i"><use href="#i-alerta"/></svg>3</button>
+      <button class="usuario" aria-label="Usuário: Administrador de teste. Trocar usuário">
+        <span class="av">AD</span>
+        <span class="nm">Admin teste<small>Administrador</small></span>
+        <svg class="i"><use href="#i-desce"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<nav class="abas" aria-label="Seções">
+  <ul>
+    <li><a href="#" aria-current="page"><svg class="i"><use href="#i-pacote"/></svg>Estoque</a></li>
+    <li><a href="#"><svg class="i"><use href="#i-mov"/></svg>Movimentações</a></li>
+    <li><a href="#"><svg class="i"><use href="#i-mnt"/></svg>Catálogo MNT</a></li>
+    <li class="admin"><a href="#"><svg class="i"><use href="#i-cad"/></svg>Cadastro</a></li>
+  </ul>
+</nav>
+
+<main>
+  <div class="topo">
+    <h1>Estoque</h1>
+    <p>28 itens controlados aqui</p>
+    <div class="filtros">
+      <button class="chip" aria-pressed="true">Todos</button>
+      <button class="chip" aria-pressed="false">Críticos e zerados</button>
+    </div>
+  </div>
+
+  <div class="grade">
+    <article class="card"><img src="../../dados/fotos/ALM000023-1.jpg" alt="" loading="lazy">
+      <div class="corpo"><h2>SENSOR DE PRESSAO 0-10BAR</h2><span class="cod">ALM000023</span><div class="saldo">6<small>mín. 2</small></div><div><span class="pilula p-ok">OK</span></div></div></article>
+    <article class="card"><img src="../../dados/fotos/ALM000024-1.jpg" alt="" loading="lazy">
+      <div class="corpo"><h2>SENSOR DE PRESSAO 0-10BAR TDL</h2><span class="cod">ALM000024</span><div class="saldo">2<small>mín. 2</small></div><div><span class="pilula p-critico">Crítico</span></div></div></article>
+    <article class="card"><img src="../../dados/fotos/ALM000020-1.jpg" alt="" loading="lazy">
+      <div class="corpo"><h2>PEPERL FUCHS</h2><span class="cod">ALM000020</span><div class="saldo">0<small>mín. 1</small></div><div><span class="pilula p-zerado">Zerado</span></div></div></article>
+    <article class="card"><img src="../../dados/fotos/ALM000021-1.jpg" alt="" loading="lazy">
+      <div class="corpo"><h2>PEPPERL FUCHS</h2><span class="cod">ALM000021</span><div class="saldo">4<small>mín. 1</small></div><div><span class="pilula p-ok">OK</span></div></div></article>
+    <article class="card"><img src="../../dados/fotos/ALM000011-1.jpg" alt="" loading="lazy">
+      <div class="corpo"><h2>FONTE 13.8V PAINEL AC</h2><span class="cod">ALM000011</span><div class="saldo">3<small>mín. 1</small></div><div><span class="pilula p-ok">OK</span></div></div></article>
+    <article class="card"><img src="../../dados/fotos/ALM000012-1.jpg" alt="" loading="lazy">
+      <div class="corpo"><h2>FONTE DE ALIMENTAÇÃO 13.8V PAINEL AC</h2><span class="cod">ALM000012</span><div class="saldo">1<small>mín. 1</small></div><div><span class="pilula p-critico">Crítico</span></div></div></article>
+    <article class="card"><img src="../../dados/fotos/ALM000008-1.jpg" alt="" loading="lazy">
+      <div class="corpo"><h2>DPS SINE TAMER ST-PCMF1P2-DIN</h2><span class="cod">ALM000008</span><div class="saldo">5<small>mín. 2</small></div><div><span class="pilula p-ok">OK</span></div></div></article>
+    <article class="card"><img src="../../dados/fotos/ALM000014-2.jpg" alt="" loading="lazy">
+      <div class="corpo"><h2>ISOLADOR DE SINAL SENSE</h2><span class="cod">ALM000014</span><div class="saldo">8<small>mín. 3</small></div><div><span class="pilula p-ok">OK</span></div></div></article>
+  </div>
+</main>
+
+<nav class="barra-inf" aria-label="Seções">
+  <a href="#" aria-current="page"><svg class="i"><use href="#i-pacote"/></svg>Estoque</a>
+  <a href="#" class="ler" aria-label="Ler código"><span class="disco"><svg class="i"><use href="#i-ler"/></svg></span>Ler código</a>
+  <a href="#"><svg class="i"><use href="#i-mov"/></svg>Movimentações</a>
+  <a href="#"><svg class="i"><use href="#i-mais"/></svg>Mais</a>
+</nav>
+
+</body>
+</html>
