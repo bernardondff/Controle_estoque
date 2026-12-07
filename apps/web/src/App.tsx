@@ -8,6 +8,7 @@ import { Cadastro } from "./telas/Cadastro";
 import { LerCodigo } from "./telas/LerCodigo";
 import { Mais } from "./telas/Mais";
 import { NaoEncontrada } from "./telas/NaoEncontrada";
+import { FichaItem } from "./telas/FichaItem";
 import { useSessao } from "./sessao";
 
 export function App() {
@@ -20,6 +21,7 @@ export function App() {
       <main id="conteudo">
         <Routes>
           <Route path="/" element={<Estoque />} />
+          <Route path="/itens/:codigo" element={<FichaItem />} />
           <Route path="/movimentacoes" element={<Movimentacoes />} />
           <Route path="/mnt" element={<CatalogoMnt />} />
           <Route path="/cadastro" element={<Cadastro />} />

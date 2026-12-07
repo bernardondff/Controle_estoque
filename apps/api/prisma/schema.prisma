@@ -1,0 +1,103 @@
+// Modelo de dados — CLAUDE.md §5.
+// O saldo NÃO é coluna: vem das movimentações (saldo_posterior da mais recente).
+// SQLite no esboço; para PostgreSQL basta trocar o provider e a URL (prisma.config.ts).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Categoria {
+  EST
+  MNT
+}
+
+enum TipoMovimentacao {
+  ENTRADA
+  SAIDA
+  INVENTARIO
+  ESTORNO
+}
+
+enum Perfil {
+  CONSULTA
+  OPERADOR
+  ADMIN
+}
+
+model Item {
+  codigo        String    @id // ALM000001: conteúdo do QR e do Code 128
+  numero        Int       @unique // sequência para gerar o próximo código (nunca reutilizado)
+  nome          String
+  descricao     String?
+  categoria     Categoria
+  etiquetaMnt   String?   @map("etiqueta_mnt")
+  estoqueMinimo Int       @default(0) @map("estoque_minimo")
+  local         String?
+  ativo         Boolean   @default(true)
+  criadoEm      DateTime  @default(now()) @map("criado_em")
+  atualizadoEm  DateTime  @updatedAt @map("atualizado_em")
+
+  fotos         FotoItem[]
+  movimentacoes Movimentacao[]
+
+  @@map("itens")
+}
+
+model FotoItem {
+  id         Int      @id @default(autoincrement())
+  itemCodigo String   @map("item_codigo")
+  item       Item     @relation(fields: [itemCodigo], references: [codigo])
+  caminho    String // relativo à pasta de uploads, ex.: itens/ALM000001-1.jpg
+  ordem      Int
+  criadoEm   DateTime @default(now()) @map("criado_em")
+
+  @@index([itemCodigo, ordem])
+  @@map("fotos_item")
+}
+
+model Movimentacao {
+  id             String           @id @default(uuid())
+  itemCodigo     String           @map("item_codigo")
+  item           Item             @relation(fields: [itemCodigo], references: [codigo])
+  tipo           TipoMovimentacao
+  quantidade     Int // no inventário = quantidade contada
+  saldoAnterior  Int              @map("saldo_anterior")
+  saldoPosterior Int              @map("saldo_posterior")
+  dataHora       DateTime         @default(now()) @map("data_hora")
+  usuarioId      String           @map("usuario_id")
+  usuario        Usuario          @relation(fields: [usuarioId], references: [id])
+  estacao        String? // destino (saída) ou origem/fornecedor (entrada)
+  os             String? // nº OS/chamado (saída) ou NF (entrada)
+  motivo         String
+  observacao     String?
+  estornoDe      String?          @unique @map("estorno_de") // um lançamento só pode ser estornado uma vez
+  original       Movimentacao?    @relation("Estorno", fields: [estornoDe], references: [id])
+  estorno        Movimentacao?    @relation("Estorno")
+
+  @@index([itemCodigo, dataHora])
+  @@index([dataHora])
+  @@map("movimentacoes")
+}
+
+model Estacao {
+  id     String  @id // código SCGÁS
+  nome   String
+  cidade String?
+
+  @@map("estacoes")
+}
+
+model Usuario {
+  id            String         @id
+  nome          String
+  email         String         @unique
+  perfil        Perfil
+  movimentacoes Movimentacao[]
+
+  @@map("usuarios")
+}

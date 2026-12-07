@@ -5,3 +5,5 @@ dist/
 *.db-journal
 uploads/
 .DS_Store
+apps/api/src/generated/
+.vscode/

@@ -1,5 +1,7 @@
-// Nº de itens críticos/zerados para o selo do cabeçalho.
-// Etapa 2: buscar de GET /api/saldos com polling (≤ 5 s, CLAUDE.md §10).
+import { useConsulta } from "./useConsulta";
+
+// Nº de itens de estoque críticos ou zerados, para o selo do cabeçalho.
 export function useContagemAlertas(): number {
-  return 0;
+  const { dados } = useConsulta<unknown[]>("/saldos?situacao=alerta");
+  return dados?.length ?? 0;
 }
