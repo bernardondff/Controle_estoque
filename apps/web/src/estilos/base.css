@@ -9,6 +9,8 @@ body {
   background: var(--fundo);
 }
 button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--acao); }
+a:hover { color: var(--acao-hover); }
 input, select, textarea { font-size: 16px; } /* evita zoom no iPhone */
 :focus-visible { outline: 3px solid var(--marca-azul); outline-offset: 2px; }
 .icone { flex: none; }

@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Proposta etapa 3 — ficha do item</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --marca-marinho:#28285C;--marca-azul:#0079BC;--fundo:#F1F3F6;--cartao:#fff;--borda:#E2E6EB;
+  --texto:#1A1D26;--texto-suave:#5B6573;--acao:#0079BC;--ok:#39753A;--critico:#FF8D03;--zerado:#B44043;--alerta:#DF4B30;--mnt:#28285C;
+  --raio-p:6px;--raio-m:10px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Fira Sans",system-ui,sans-serif;font-size:16px;line-height:1.45;color:var(--texto);background:var(--fundo)}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.aviso{background:#FFF7E6;border-bottom:1px solid #F3D9A6;color:#5A4410;font-size:13px;padding:6px 16px;text-align:center}
+.aviso a{color:inherit}
+
+/* cabeçalho resumido (igual etapa 1) */
+.cab{background:linear-gradient(90deg,var(--marca-marinho),var(--marca-azul));color:#fff;height:64px;display:flex;align-items:center;padding:0 20px;gap:20px}
+.logo{width:132px;height:36px;border:1.5px dashed rgba(255,255,255,.7);border-radius:4px;display:grid;place-items:center;font-size:13px}
+.cab .campo{flex:1;max-width:520px;margin:0 auto;height:44px;background:#fff;border-radius:6px;color:#737D8C;display:flex;align-items:center;padding:0 12px;gap:10px}
+.cab .dir{margin-left:auto;display:flex;gap:12px;align-items:center}
+.selo{background:var(--alerta);border-radius:18px;height:36px;padding:0 12px;display:flex;align-items:center;gap:6px;font-weight:600}
+.av{width:36px;height:36px;border-radius:50%;background:#fff;color:var(--marca-marinho);display:grid;place-items:center;font-weight:600;font-size:14px}
+.abas{background:var(--fundo);border-bottom:1px solid var(--borda);display:flex;gap:2px;padding:0 20px}
+.abas span{min-width:116px;padding:10px 16px 9px;text-align:center;font-size:14px;font-weight:500;color:var(--texto-suave);border-bottom:3px solid transparent}
+.abas span.at{color:var(--marca-azul);border-bottom-color:var(--marca-marinho);background:#fff;border-radius:6px 6px 0 0}
+
+main{max-width:1280px;margin:0 auto;padding:16px 20px 48px}
+.voltar{display:inline-flex;align-items:center;gap:6px;color:var(--acao);text-decoration:none;font-weight:500;min-height:44px;margin:-6px 0 4px}
+
+/* ---------- Ficha ---------- */
+.ficha{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(360px,.9fr);gap:20px;align-items:start}
+.galeria{background:var(--cartao);border:1px solid var(--borda);border-radius:var(--raio-m);padding:12px}
+.palco{position:relative;aspect-ratio:4/3;background:#F4F6F8;border-radius:var(--raio-p);overflow:hidden;cursor:zoom-in}
+.palco img{width:100%;height:100%;object-fit:contain;display:block}
+.palco .contador{position:absolute;right:10px;bottom:10px;background:rgba(26,29,38,.72);color:#fff;font-size:13px;padding:2px 8px;border-radius:10px;font-variant-numeric:tabular-nums}
+.palco .ampliar{position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.92);display:grid;place-items:center;color:var(--marca-marinho)}
+.miniaturas{display:flex;gap:8px;margin-top:10px;overflow-x:auto}
+.miniaturas button{flex:none;width:76px;height:57px;padding:0;border:2px solid transparent;border-radius:6px;overflow:hidden;background:#F4F6F8;cursor:pointer}
+.miniaturas button[aria-current=true]{border-color:var(--marca-azul)}
+.miniaturas img{width:100%;height:100%;object-fit:cover;display:block}
+
+.lado{display:flex;flex-direction:column;gap:14px}
+.ident h1{font-size:24px;line-height:1.2;font-weight:600;margin:0;color:var(--texto)}
+.ident .linha{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.cod{font-size:15px;color:var(--texto-suave);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.desc{margin:8px 0 0;color:var(--texto-suave);font-size:15px}
+.pendente{color:#8A94A3;font-style:italic}
+.pilula{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:11px}
+.p-ok{background:var(--ok);color:#fff}.p-critico{background:var(--critico);color:#1A1A1A}.p-zerado{background:var(--zerado);color:#fff}
+.p-mnt{background:var(--mnt);color:#fff}
+
+.numeros{display:grid;grid-template-columns:auto 1fr 1fr;background:var(--cartao);border:1px solid var(--borda);border-radius:var(--raio-m)}
+.numeros>div{padding:12px 16px}
+.numeros>div+div{border-left:1px solid var(--borda)}
+.numeros dt{font-size:13px;color:var(--texto-suave)}
+.numeros dd{margin:0;font-weight:500;font-variant-numeric:tabular-nums}
+.numeros .saldo dd{font-size:34px;font-weight:600;line-height:1.05}
+
+/* Movimentar */
+.mov{background:var(--cartao);border:1px solid var(--borda);border-radius:var(--raio-m);padding:14px 16px 16px}
+.mov h2{font-size:17px;font-weight:600;margin:0 0 10px}
+.segmento{display:grid;grid-template-columns:repeat(3,1fr);background:var(--fundo);border-radius:8px;padding:3px;gap:3px}
+.segmento button{min-height:44px;border:0;background:transparent;border-radius:6px;font-weight:500;color:var(--texto-suave);cursor:pointer}
+.segmento button[aria-pressed=true]{background:var(--marca-marinho);color:#fff}
+.segmento button.saida[aria-pressed=true]{background:var(--critico);color:#1A1A1A}
+form{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+label.campo-f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:500}
+label.campo-f small{font-weight:400;color:var(--texto-suave)}
+.inp{height:44px;border:1px solid #C9D1DB;border-radius:var(--raio-p);padding:0 12px;background:#fff;width:100%}
+textarea.inp{height:72px;padding:10px 12px;resize:vertical}
+.stepper{display:grid;grid-template-columns:52px 1fr 52px;height:52px;border:1px solid #C9D1DB;border-radius:var(--raio-p);overflow:hidden;max-width:240px}
+.stepper button{border:0;background:#F4F6F8;font-size:24px;color:var(--marca-marinho);cursor:pointer}
+.stepper input{border:0;text-align:center;font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;width:100%}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.confirmar{min-height:52px;border:0;border-radius:var(--raio-p);background:var(--acao);color:#fff;font-weight:600;font-size:17px;cursor:pointer;margin-top:4px}
+.dica-saldo{font-size:14px;color:var(--texto-suave);margin:0}
+
+.oracle{background:var(--cartao);border:1px solid var(--borda);border-left:4px solid var(--mnt);border-radius:var(--raio-m);padding:14px 16px}
+.oracle h2{font-size:17px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.oracle p{margin:0;color:var(--texto-suave)}
+
+/* Histórico */
+.hist{margin-top:24px}
+.hist h2{font-size:19px;font-weight:600;color:var(--marca-marinho);margin:0 0 10px;display:flex;align-items:baseline;gap:12px}
+.hist h2 a{font-size:15px;font-weight:500;color:var(--acao)}
+.tab{width:100%;border-collapse:collapse;background:var(--cartao);border:1px solid var(--borda);border-radius:var(--raio-m);overflow:hidden;font-size:15px}
+.tab th{text-align:left;font-weight:500;font-size:14px;color:var(--texto-suave);padding:9px 12px;background:#F8FAFB;border-bottom:1px solid var(--borda)}
+.tab td{padding:9px 12px;border-bottom:1px solid var(--borda)}
+.tab .num{text-align:right;font-variant-numeric:tabular-nums}
+.tipo{display:inline-flex;align-items:center;gap:6px;font-weight:500}
+.tipo.s{color:#8A4B00}.tipo.e{color:var(--ok)}.tipo.i{color:var(--marca-marinho)}
+.qt-s{color:#8A4B00;font-weight:600}.qt-e{color:var(--ok);font-weight:600}
+.suave{color:var(--texto-suave)}
+.lista-hist{display:none}
+
+/* MNT: estado alternativo */
+body:not(.mnt) .so-mnt{display:none}
+body.mnt .so-est{display:none}
+
+/* ---------- Celular ---------- */
+.barra-conf{display:none}
+@media (max-width:639px){
+  .cab{height:56px;padding:0 12px}.cab .campo,.abas,.so-desk{display:none}
+  .logo{width:104px;height:30px}
+  main{padding:8px 0 calc(96px + env(safe-area-inset-bottom))}
+  .voltar{margin:0 12px}
+  .ficha{grid-template-columns:1fr;gap:12px}
+  .galeria{border:0;border-radius:0;padding:0;background:transparent}
+  .palco{display:none}
+  .miniaturas{margin:0;gap:0;scroll-snap-type:x mandatory;overflow-x:auto;position:relative}
+  .miniaturas button{width:100%;height:auto;aspect-ratio:4/3;border:0;border-radius:0;scroll-snap-align:center;background:#E9EDF2}
+  .miniaturas img{object-fit:contain}
+  .pontos{display:flex;justify-content:center;gap:6px;margin-top:8px}
+  .pontos i{width:7px;height:7px;border-radius:50%;background:#C5CCD6}
+  .pontos i.at{background:var(--marca-azul);width:18px;border-radius:4px}
+  .lado{padding:0 12px}
+  .ident h1{font-size:21px}
+  .numeros .saldo dd{font-size:30px}
+  .numeros>div{padding:10px 12px}
+  .duas{grid-template-columns:1fr}
+  .mov{padding:12px}
+  .mov .confirmar{display:none}
+  .hist{padding:0 12px}
+  .tab{display:none}
+  .lista-hist{display:block;list-style:none;margin:0;padding:0;background:var(--cartao);border:1px solid var(--borda);border-radius:var(--raio-m)}
+  .lista-hist li{padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:2px 10px}
+  .lista-hist li+li{border-top:1px solid var(--borda)}
+  .lista-hist .m{font-size:14px;color:var(--texto-suave);grid-column:1/-1}
+  .barra-conf{display:flex;gap:10px;align-items:center;position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--borda);padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:10}
+  .barra-conf .mini-id{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+  .barra-conf img{width:44px;height:44px;border-radius:6px;object-fit:cover;flex:none}
+  .barra-conf .t{font-size:13px;line-height:1.25;min-width:0}
+  .barra-conf .t b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .barra-conf .confirmar{margin:0;padding:0 18px;flex:none}
+  body.mnt .barra-conf{display:none}
+}
+.pontos{display:none}
+@media (max-width:639px){.pontos{display:flex}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-voltar" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+  <symbol id="i-zoom" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></symbol>
+  <symbol id="i-saida" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+  <symbol id="i-entrada" viewBox="0 0 24 24"><path d="M17 7 7 17"/><path d="M17 17H7V7"/></symbol>
+  <symbol id="i-inv" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect width="6" height="4" x="9" y="3" rx="1"/><path d="m9 14 2 2 4-4"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol>
+</svg>
+
+<div class="aviso">Proposta · etapa 3 · ficha do item · movimentações ilustrativas · <a href="#" onclick="document.body.classList.toggle('mnt');return false">alternar EST / MNT</a></div>
+
+<header class="cab"><div class="logo">logo SCGÁS</div><div class="campo">Ler código ou buscar item</div><div class="dir"><span class="selo">⚠ 3</span><span class="av">OP</span></div></header>
+<nav class="abas"><span class="at">Estoque</span><span>Movimentações</span><span>Catálogo MNT</span></nav>
+
+<main>
+  <a href="#" class="voltar"><svg class="i"><use href="#i-voltar"/></svg>Estoque</a>
+
+  <div class="ficha">
+    <section class="galeria" aria-label="Fotos do item">
+      <div class="palco">
+        <img id="palco" src="../../dados/fotos/ALM000014-2.jpg" alt="Foto 2 de 5 do item">
+        <button class="ampliar" aria-label="Ampliar foto"><svg class="i"><use href="#i-zoom"/></svg></button>
+        <span class="contador">2 / 5</span>
+      </div>
+      <div class="miniaturas" id="minis"></div>
+      <div class="pontos"><i></i><i class="at"></i><i></i><i></i><i></i></div>
+    </section>
+
+    <div class="lado">
+      <div class="ident">
+        <h1 class="so-est">ISOLADOR DE SINAL SENSE</h1>
+        <h1 class="so-mnt">TDL</h1>
+        <div class="linha">
+          <span class="cod so-est">ALM000014</span>
+          <span class="cod so-mnt">ALM000031 · etiqueta MNT não cadastrada</span>
+          <span class="pilula p-critico so-est">Crítico</span>
+          <span class="pilula p-mnt so-mnt">MNT · Oracle</span>
+        </div>
+        <p class="desc"><span class="pendente">Descrição com modelo ainda não cadastrada</span></p>
+      </div>
+
+      <dl class="numeros so-est">
+        <div class="saldo"><dt>Saldo</dt><dd>2</dd></div>
+        <div><dt>Mínimo</dt><dd>2</dd></div>
+        <div><dt>Local</dt><dd>Prateleira B3</dd></div>
+      </dl>
+
+      <div class="oracle so-mnt">
+        <h2><svg class="i"><use href="#i-db"/></svg>Controlado no Oracle</h2>
+        <p>Este item não tem saldo nem movimentação neste sistema. Registre retiradas e devoluções no Oracle.</p>
+      </div>
+
+      <section class="mov so-est" aria-label="Registrar movimentação">
+        <div class="segmento" role="group" aria-label="Tipo de movimentação">
+          <button class="saida" aria-pressed="true">Saída</button>
+          <button aria-pressed="false">Entrada</button>
+          <button aria-pressed="false">Inventário</button>
+        </div>
+        <form onsubmit="return false">
+          <label class="campo-f">Quantidade
+            <div class="stepper"><button type="button" aria-label="Diminuir">−</button><input value="1" inputmode="numeric" aria-label="Quantidade"><button type="button" aria-label="Aumentar">+</button></div>
+          </label>
+          <p class="dica-saldo">Disponível: 2 · após a saída: 1</p>
+          <div class="duas">
+            <label class="campo-f">Estação / cliente<input class="inp" placeholder="Digite para buscar"></label>
+            <label class="campo-f">Nº da OS / chamado<input class="inp" placeholder="OS-2026-0456"></label>
+          </div>
+          <label class="campo-f">Motivo
+            <select class="inp"><option>Manutenção corretiva</option><option>Manutenção preventiva</option><option>Instalação nova</option></select>
+          </label>
+          <label class="campo-f">Observação <small>(opcional)</small><textarea class="inp"></textarea></label>
+          <button class="confirmar">Registrar saída</button>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <section class="hist so-est">
+    <h2>Últimas movimentações <a href="#">Ver histórico completo</a></h2>
+    <table class="tab">
+      <thead><tr><th>Data</th><th>Tipo</th><th class="num">Qtd.</th><th class="num">Saldo</th><th>Estação / origem</th><th>OS / NF</th><th>Motivo</th><th>Usuário</th></tr></thead>
+      <tbody>
+        <tr><td>05/12/2026 09:12</td><td><span class="tipo s"><svg class="i"><use href="#i-saida"/></svg>Saída</span></td><td class="num qt-s">−1</td><td class="num">2</td><td>ERP-123</td><td>OS-2026-0451</td><td>Manutenção corretiva</td><td class="suave">Operador teste</td></tr>
+        <tr><td>28/11/2026 14:40</td><td><span class="tipo e"><svg class="i"><use href="#i-entrada"/></svg>Entrada</span></td><td class="num qt-e">+2</td><td class="num">3</td><td>Fornecedor X</td><td>NF 88213</td><td>Compra / recebimento</td><td class="suave">Admin teste</td></tr>
+        <tr><td>20/11/2026 08:05</td><td><span class="tipo i"><svg class="i"><use href="#i-inv"/></svg>Inventário</span></td><td class="num">1</td><td class="num">1</td><td class="suave">—</td><td class="suave">—</td><td>Inventário inicial</td><td class="suave">Admin teste</td></tr>
+      </tbody>
+    </table>
+    <ul class="lista-hist">
+      <li><span class="tipo s"><svg class="i"><use href="#i-saida"/></svg>Saída <span class="qt-s">−1</span></span><span class="suave">05/12 09:12</span><span class="m">ERP-123 · OS-2026-0451 · Operador teste</span></li>
+      <li><span class="tipo e"><svg class="i"><use href="#i-entrada"/></svg>Entrada <span class="qt-e">+2</span></span><span class="suave">28/11 14:40</span><span class="m">Fornecedor X · NF 88213 · Admin teste</span></li>
+      <li><span class="tipo i"><svg class="i"><use href="#i-inv"/></svg>Inventário: 1</span><span class="suave">20/11 08:05</span><span class="m">Inventário inicial · Admin teste</span></li>
+    </ul>
+  </section>
+</main>
+
+<div class="barra-conf">
+  <div class="mini-id"><img src="../../dados/fotos/ALM000014-2.jpg" alt=""><div class="t"><b>ISOLADOR DE SINAL SENSE</b>ALM000014 · saída de 1</div></div>
+  <button class="confirmar">Registrar saída</button>
+</div>
+
+<script>
+const fotos=[1,2,3,4,5].map(n=>`../../dados/fotos/ALM000014-${n}.jpg`);
+const m=document.getElementById('minis');
+fotos.forEach((f,k)=>{const b=document.createElement('button');b.setAttribute('aria-label',`Foto ${k+1} de 5`);b.setAttribute('aria-current',k===1);b.innerHTML=`<img src="${f}" alt="">`;m.append(b)});
+if(location.hash==='#mnt'){document.body.classList.add('mnt');document.getElementById('palco').src='../../dados/fotos/ALM000031-1.jpg';m.innerHTML='';[1,2,3].forEach((n,k)=>{const b=document.createElement('button');b.setAttribute('aria-current',k===0);b.innerHTML='<img src="../../dados/fotos/ALM000031-'+n+'.jpg" alt="">';m.append(b)});document.querySelector('.contador').textContent='1 / 3'}
+</script>
+</body>
+</html>

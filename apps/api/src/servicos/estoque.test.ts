@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { prisma } from "../repositorios/prisma.js";
 import { listarItensComSaldo } from "./estoque.js";
+import { fichaDoItem } from "./ficha.js";
 
 beforeAll(async () => {
   await prisma.usuario.create({ data: { id: "u1", nome: "Teste", email: "t@t", perfil: "ADMIN" } });
@@ -47,5 +48,43 @@ describe("listarItensComSaldo", () => {
   it("filtro alerta traz só críticos e zerados", async () => {
     const itens = await listarItensComSaldo({ situacao: "alerta" });
     expect(itens.map((i) => i.codigo)).toEqual(["ALM000001"]);
+  });
+});
+
+describe("fichaDoItem", () => {
+  beforeAll(async () => {
+    await prisma.item.create({
+      data: {
+        codigo: "ALM000005", numero: 5, nome: "FICHA", categoria: "EST",
+        fotos: { create: [{ caminho: "itens/b.jpg", ordem: 2 }, { caminho: "itens/a.jpg", ordem: 1 }] },
+      },
+    });
+    // 14 entradas de 1 em 1, uma por dia: saldo final 14
+    await prisma.movimentacao.createMany({
+      data: Array.from({ length: 14 }, (_, k) => ({
+        itemCodigo: "ALM000005", tipo: "ENTRADA" as const, quantidade: 1, saldoAnterior: k, saldoPosterior: k + 1,
+        usuarioId: "u1", motivo: "Compra / recebimento", dataHora: new Date(Date.UTC(2026, 10, k + 1)),
+      })),
+    });
+  });
+
+  it("traz fotos em ordem, saldo, situação e só as 12 últimas movimentações (mais recente primeiro)", async () => {
+    const f = (await fichaDoItem("ALM000005"))!;
+    expect(f.item.fotos.map((x) => x.url)).toEqual(["/api/fotos/itens/a.jpg", "/api/fotos/itens/b.jpg"]);
+    expect(f.item.saldo).toBe(14);
+    expect(f.item.situacao).toBe("ok");
+    expect(f.movimentacoes).toHaveLength(12);
+    expect(f.movimentacoes[0].saldoPosterior).toBe(14);
+    expect(f.movimentacoes[0].usuario.nome).toBe("Teste");
+  });
+
+  it("item MNT vem sem saldo e sem movimentações (RN03)", async () => {
+    const f = (await fichaDoItem("ALM000003"))!;
+    expect(f.item.saldo).toBeNull();
+    expect(f.movimentacoes).toEqual([]);
+  });
+
+  it("item inexistente devolve null", async () => {
+    expect(await fichaDoItem("ALM999999")).toBeNull();
   });
 });

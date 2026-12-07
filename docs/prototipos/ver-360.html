@@ -1,4 +1,8 @@
 <!doctype html><meta charset="utf-8"><title>Visualizar em 360 px</title>
 <body style="margin:0;background:#c9ced6">
-<iframe src="etapa1-cabecalho-navegacao.html" width="360" height="760" style="border:0;display:block;background:#fff"></iframe>
+<script>
+// Uso: ver-360.html?p=etapa3-ficha-item.html&h=1400
+const q = new URLSearchParams(location.search);
+document.write('<iframe src="' + (q.get("p") || "etapa1-cabecalho-navegacao.html") + '" width="360" height="' + (q.get("h") || 760) + '" style="border:0;display:block;background:#fff"></iframe>');
+</script>
 </body>

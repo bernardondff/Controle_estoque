@@ -7,14 +7,18 @@ import "@fontsource/fira-sans/600.css";
 import "./estilos/tokens.css";
 import "./estilos/base.css";
 import "./estilos/estoque.css";
+import "./estilos/ficha.css";
 import { SessaoProvider } from "./sessao";
+import { BarraInferiorProvider } from "./barraInferior";
 import { App } from "./App";
 
 createRoot(document.getElementById("raiz")!).render(
   <StrictMode>
     <BrowserRouter>
       <SessaoProvider>
-        <App />
+        <BarraInferiorProvider>
+          <App />
+        </BarraInferiorProvider>
       </SessaoProvider>
     </BrowserRouter>
   </StrictMode>,

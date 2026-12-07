@@ -41,3 +41,18 @@ export async function saldosAtuais(): Promise<Map<string, number>> {
   });
   return new Map(ultimas.map((m) => [m.itemCodigo, m.saldoPosterior]));
 }
+
+export interface ItemDetalhe extends Omit<ItemResumo, "fotoPrincipal"> {
+  ativo: boolean;
+  fotos: { id: number; caminho: string; ordem: number }[];
+}
+
+export async function buscarItem(codigo: string): Promise<ItemDetalhe | null> {
+  const item = await prisma.item.findUnique({
+    where: { codigo },
+    include: { fotos: { orderBy: { ordem: "asc" }, select: { id: true, caminho: true, ordem: true } } },
+  });
+  if (!item) return null;
+  const { criadoEm: _c, atualizadoEm: _u, ...resto } = item;
+  return resto;
+}

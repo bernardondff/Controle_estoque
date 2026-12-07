@@ -13,3 +13,30 @@ export interface ItemComSaldo {
   saldo: number | null;
   situacao: Situacao | null;
 }
+
+export type TipoMovimentacao = "ENTRADA" | "SAIDA" | "INVENTARIO" | "ESTORNO";
+
+export interface Movimentacao {
+  id: string;
+  itemCodigo: string;
+  tipo: TipoMovimentacao;
+  quantidade: number;
+  saldoAnterior: number;
+  saldoPosterior: number;
+  dataHora: string;
+  estacao: string | null;
+  os: string | null;
+  motivo: string;
+  observacao: string | null;
+  estornoDe: string | null;
+  estornada: boolean;
+  usuario: { id: string; nome: string };
+}
+
+export interface FichaItem {
+  item: Omit<ItemComSaldo, "foto"> & {
+    ativo: boolean;
+    fotos: { id: number; url: string; ordem: number }[];
+  };
+  movimentacoes: Movimentacao[];
+}

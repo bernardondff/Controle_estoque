@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api } from "../api";
+import { api, ErroApi } from "../api";
 
 /*
  * GET com atualização periódica (saldo nos outros aparelhos em ≤ 5 s, CLAUDE.md §10).
@@ -9,6 +9,7 @@ import { api } from "../api";
 export function useConsulta<T>(caminho: string | null, intervaloMs = 4000) {
   const [dados, setDados] = useState<T | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const [status, setStatus] = useState<number | null>(null);
   const [carregando, setCarregando] = useState(true);
   const atual = useRef(caminho);
   atual.current = caminho;
@@ -20,9 +21,11 @@ export function useConsulta<T>(caminho: string | null, intervaloMs = 4000) {
       if (atual.current !== caminho) return; // resposta de uma busca antiga
       setDados(r);
       setErro(null);
+      setStatus(null);
     } catch (e) {
       if (atual.current !== caminho) return;
       setErro(e instanceof Error ? e.message : "Erro ao carregar.");
+      setStatus(e instanceof ErroApi ? e.status : null);
     } finally {
       if (atual.current === caminho) setCarregando(false);
     }
@@ -41,5 +44,5 @@ export function useConsulta<T>(caminho: string | null, intervaloMs = 4000) {
     };
   }, [buscar, intervaloMs]);
 
-  return { dados, erro, carregando, recarregar: buscar };
+  return { dados, erro, status, carregando, recarregar: buscar };
 }

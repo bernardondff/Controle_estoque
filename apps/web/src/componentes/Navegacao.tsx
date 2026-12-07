@@ -1,6 +1,7 @@
 import { NavLink } from "react-router";
 import { ArrowLeftRight, Database, Ellipsis, Package, ScanLine, SquarePlus } from "lucide-react";
 import { useSessao } from "../sessao";
+import { useBarraInferiorOculta } from "../barraInferior";
 
 export function AbasDesktop() {
   const { pode } = useSessao();
@@ -19,6 +20,7 @@ export function AbasDesktop() {
 }
 
 export function BarraInferior() {
+  if (useBarraInferiorOculta()) return null;
   return (
     <nav className="barra-inf" aria-label="Seções">
       <NavLink to="/" end><Package className="icone" size={22} aria-hidden />Estoque</NavLink>

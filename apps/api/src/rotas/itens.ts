@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { listarItensComSaldo } from "../servicos/estoque.js";
+import { fichaDoItem } from "../servicos/ficha.js";
 import { responderErroValidacao } from "./validacao.js";
 
 export const rotasItens = Router();
@@ -32,4 +33,15 @@ rotasItens.get("/saldos", async (req, res) => {
   res.json(
     itens.map(({ codigo, nome, saldo, estoqueMinimo, situacao }) => ({ codigo, nome, saldo, estoqueMinimo, situacao })),
   );
+});
+
+// Ficha: dados, fotos, saldo e últimas movimentações.
+rotasItens.get("/itens/:codigo", async (req, res) => {
+  const codigo = req.params.codigo.trim().toUpperCase();
+  const ficha = await fichaDoItem(codigo);
+  if (!ficha) {
+    res.status(404).json({ erro: `Item ${codigo} não encontrado.` });
+    return;
+  }
+  res.json(ficha);
 });
