@@ -8,6 +8,7 @@ import "./estilos/tokens.css";
 import "./estilos/base.css";
 import "./estilos/estoque.css";
 import "./estilos/ficha.css";
+import "./estilos/ler.css";
 import { SessaoProvider } from "./sessao";
 import { BarraInferiorProvider } from "./barraInferior";
 import { App } from "./App";

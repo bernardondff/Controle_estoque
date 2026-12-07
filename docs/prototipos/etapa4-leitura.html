@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Proposta etapa 4 — leitura de código</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --marca-marinho:#28285C;--marca-azul:#0079BC;--fundo:#F1F3F6;--cartao:#fff;--borda:#E2E6EB;
+  --texto:#1A1D26;--texto-suave:#5B6573;--acao:#0079BC;--ok:#39753A;--critico:#FF8D03;--zerado:#B44043;--alerta:#DF4B30;
+  --raio-p:6px;--raio-m:10px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:"Fira Sans",system-ui,sans-serif;font-size:16px;line-height:1.45;color:var(--texto);background:var(--fundo);display:flex;flex-direction:column}
+button,input{font:inherit;color:inherit}
+input{font-size:16px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.aviso{background:#FFF7E6;border-bottom:1px solid #F3D9A6;color:#5A4410;font-size:13px;padding:6px 16px;text-align:center}
+
+/* cabeçalho (igual às etapas anteriores) */
+.cab{background:linear-gradient(90deg,var(--marca-marinho),var(--marca-azul));color:#fff;height:64px;display:flex;align-items:center;padding:0 20px;gap:20px;flex:none}
+.logo{width:132px;height:36px;border:1.5px dashed rgba(255,255,255,.7);border-radius:4px;display:grid;place-items:center;font-size:13px;flex:none}
+.cab .campo{flex:1;max-width:520px;margin:0 auto;height:44px;background:#fff;border-radius:6px;color:var(--texto);display:flex;align-items:center;padding:0 6px 0 12px;gap:10px}
+.cab .campo span{flex:1;color:#737D8C}
+.cab .campo .cam{height:34px;border-radius:5px;background:var(--fundo);border:0;display:flex;align-items:center;gap:6px;padding:0 10px;font-size:14px;font-weight:500;color:var(--marca-marinho)}
+.cab .dir{margin-left:auto;display:flex;gap:12px;align-items:center}
+.selo{background:var(--alerta);border-radius:18px;height:36px;padding:0 12px;display:flex;align-items:center;gap:6px;font-weight:600}
+.av{width:36px;height:36px;border-radius:50%;background:#fff;color:var(--marca-marinho);display:grid;place-items:center;font-weight:600;font-size:14px}
+.abas{background:var(--fundo);border-bottom:1px solid var(--borda);display:flex;gap:2px;padding:0 20px;flex:none}
+.abas span{min-width:116px;padding:10px 16px 9px;text-align:center;font-size:14px;font-weight:500;color:var(--texto-suave);border-bottom:3px solid transparent}
+
+main{flex:1;display:flex;flex-direction:column;min-height:0}
+
+/* ---------- Câmera ---------- */
+.camera{position:relative;flex:1;min-height:300px;background:#101521;overflow:hidden}
+.camera img.feed{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.85)}
+.janela{position:absolute;left:50%;top:44%;width:min(68vw,260px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:14px;box-shadow:0 0 0 2000px rgba(16,21,33,.58)}
+.janela i{position:absolute;width:34px;height:34px;border:4px solid #fff}
+.janela i:nth-child(1){top:-2px;left:-2px;border-right:0;border-bottom:0;border-radius:14px 0 0 0}
+.janela i:nth-child(2){top:-2px;right:-2px;border-left:0;border-bottom:0;border-radius:0 14px 0 0}
+.janela i:nth-child(3){bottom:-2px;left:-2px;border-right:0;border-top:0;border-radius:0 0 0 14px}
+.janela i:nth-child(4){bottom:-2px;right:-2px;border-left:0;border-top:0;border-radius:0 0 14px 0}
+.janela.lido i{border-color:#7CD67E}
+.instr{position:absolute;left:0;right:0;top:calc(44% + min(34vw,130px) + 18px);text-align:center;color:#fff;font-weight:500;padding:0 24px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.instr small{display:block;font-weight:400;font-size:14px;opacity:.85}
+.cam-topo{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between}
+.btn-redondo{width:48px;height:48px;border-radius:50%;border:0;background:rgba(16,21,33,.55);color:#fff;display:grid;place-items:center}
+.btn-redondo[aria-pressed=true]{background:#fff;color:var(--marca-marinho)}
+
+/* painel abaixo da câmera */
+.painel{background:var(--cartao);border-top:1px solid var(--borda);padding:12px 12px 14px;display:grid;gap:10px;flex:none}
+.digitar{display:flex;gap:8px}
+.digitar label{flex:1;display:flex;align-items:center;gap:8px;height:48px;border:1px solid #C9D0D9;border-radius:var(--raio-p);padding:0 12px;background:#fff;color:#737D8C}
+.digitar label span{color:#737D8C}
+.btn{height:48px;border-radius:var(--raio-p);border:0;padding:0 18px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn.prim{background:var(--acao);color:#fff}
+.btn.sec{background:#fff;color:var(--marca-marinho);border:1px solid #C9D0D9}
+.btn.larga{width:100%}
+
+/* estado: lido (transição) */
+.lido-faixa{position:absolute;left:12px;right:12px;bottom:12px;background:#fff;border-radius:var(--raio-m);padding:10px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.lido-faixa img{width:52px;height:52px;border-radius:6px;object-fit:cover}
+.lido-faixa b{display:block;font-size:15px;line-height:1.25}
+.lido-faixa .cod{font-size:14px;color:var(--texto-suave);letter-spacing:.02em}
+.lido-faixa .abrindo{margin-left:auto;font-size:13px;color:var(--ok);font-weight:600;display:flex;align-items:center;gap:4px}
+
+/* estado: não encontrado (folha sobre a câmera) */
+.folha{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;padding:18px 16px 16px;display:grid;gap:12px}
+.folha h2{margin:0;font-size:19px;line-height:1.3;display:flex;gap:8px;align-items:flex-start}
+.folha h2 svg{color:var(--zerado);margin-top:3px}
+.folha p{margin:0;color:var(--texto-suave)}
+.lido-txt{background:var(--fundo);border-radius:var(--raio-p);padding:8px 10px;font-size:15px;word-break:break-all;color:var(--texto)}
+.duas-btn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* estado: sem câmera ao vivo */
+.sem-cam{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px 20px;gap:10px}
+.sem-cam .ic{width:64px;height:64px;border-radius:50%;background:#E6EBF1;display:grid;place-items:center;color:var(--marca-marinho)}
+.sem-cam .ic svg{width:30px;height:30px}
+.sem-cam h2{margin:4px 0 0;font-size:19px}
+.sem-cam p{margin:0;color:var(--texto-suave);max-width:34ch}
+.sem-cam .btn{margin-top:8px;height:56px;font-size:17px;padding:0 24px}
+
+/* barra inferior (celular) */
+.barra-inf{display:none}
+
+/* ---------- Desktop ---------- */
+.desk{max-width:1100px;width:100%;margin:0 auto;padding:16px 20px 40px}
+.desk h1{font-size:26px;margin:0 0 14px;font-weight:600}
+.desk-grade{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,.75fr);gap:20px;align-items:start}
+.cartao{background:var(--cartao);border:1px solid var(--borda);border-radius:var(--raio-m);padding:16px}
+.cartao h2{font-size:17px;margin:0 0 4px}
+.cartao p{margin:0 0 12px;color:var(--texto-suave);font-size:15px}
+.desk .camera{min-height:0;aspect-ratio:4/3;border-radius:var(--raio-p);flex:none}
+.desk .janela{width:240px;top:46%}
+.desk .instr{top:calc(46% + 138px)}
+.lateral{display:grid;gap:16px}
+.solta{border:2px dashed #C9D0D9;border-radius:var(--raio-p);padding:20px;text-align:center;color:var(--texto-suave);font-size:15px;display:grid;gap:8px;justify-items:center}
+.solta svg{width:28px;height:28px;color:var(--marca-marinho)}
+.link{color:var(--acao);font-weight:500}
+.nota{font-size:14px;color:var(--texto-suave);margin-top:10px}
+
+.so-cel{display:none}
+@media (max-width:639px){
+  .cab{height:56px;padding:0 12px;gap:10px}
+  .logo{width:104px;height:30px}
+  .cab .campo,.abas{display:none}
+  .selo{height:34px;padding:0 10px}
+  .desk{display:none}
+  .so-cel{display:flex}
+  main.so-cel{flex-direction:column}
+  .barra-inf{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--borda);height:64px;flex:none;padding:0 4px}
+  .barra-inf span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:500;color:var(--texto-suave);position:relative}
+  .barra-inf .ler{color:var(--marca-azul)}
+  .barra-inf .ler .disco{width:60px;height:60px;margin-top:-26px;border-radius:50%;background:var(--acao);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 5px #fff,0 3px 10px rgba(40,40,92,.25)}
+  .barra-inf .ler .disco svg.i{width:28px;height:28px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-ler" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></symbol>
+  <symbol id="i-pacote" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"/></symbol>
+  <symbol id="i-mov" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol>
+  <symbol id="i-mais" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+  <symbol id="i-cam-off" viewBox="0 0 24 24"><path d="M2 2l20 20"/><path d="M7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16"/><path d="M9.5 4h5L17 7h3a2 2 0 0 1 2 2v7.5"/><path d="M14.12 15.12A3 3 0 1 1 9.88 10.88"/></symbol>
+  <symbol id="i-luz" viewBox="0 0 24 24"><path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12z"/><path d="M6 6h12"/><path d="M12 12v.01"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-teclado" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></symbol>
+  <symbol id="i-busca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-img" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+</svg>
+
+<div class="aviso" id="aviso">Proposta de layout · etapa 4 · foto da câmera simulada</div>
+
+<header class="cab">
+  <div class="logo">logo SCGÁS</div>
+  <div class="campo"><svg class="i"><use href="#i-ler"/></svg><span>Ler código ou buscar item</span><button class="cam"><svg class="i"><use href="#i-cam"/></svg>Câmera</button></div>
+  <div class="dir"><span class="selo"><svg class="i"><use href="#i-alerta"/></svg>28</span><span class="av">OP</span></div>
+</header>
+<nav class="abas"><span>Estoque</span><span>Movimentações</span><span>Catálogo MNT</span></nav>
+
+<!-- ===== Celular: o conteúdo depende de ?estado= ===== -->
+<main class="so-cel" id="cel"></main>
+
+<!-- ===== Desktop ===== -->
+<main class="desk">
+  <h1>Ler código</h1>
+  <div class="desk-grade">
+    <section class="cartao">
+      <div class="camera">
+        <img class="feed" src="../../dados/fotos/ALM000023-1.jpg" alt="">
+        <div class="janela"><i></i><i></i><i></i><i></i></div>
+        <div class="instr">Mostre a etiqueta para a câmera<small>QR Code ou código de barras</small></div>
+      </div>
+      <p class="nota">Câmera do computador. Ao ler, a ficha do item abre sozinha.</p>
+    </section>
+    <div class="lateral">
+      <section class="cartao">
+        <h2>Leitor USB ou digitação</h2>
+        <p>Clique no campo e passe o leitor na etiqueta, ou digite o código ALM.</p>
+        <div class="digitar">
+          <label><svg class="i"><use href="#i-teclado"/></svg><span>ALM000023</span></label>
+          <button class="btn prim">Abrir</button>
+        </div>
+      </section>
+      <section class="cartao">
+        <h2>Foto da etiqueta</h2>
+        <p>Para uma foto que já está no computador.</p>
+        <div class="solta"><svg class="i"><use href="#i-img"/></svg>Arraste a imagem aqui ou <span class="link">escolha o arquivo</span></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<nav class="barra-inf" aria-hidden="true">
+  <span><svg class="i"><use href="#i-pacote"/></svg>Estoque</span>
+  <span class="ler"><span class="disco"><svg class="i"><use href="#i-ler"/></svg></span>Ler código</span>
+  <span><svg class="i"><use href="#i-mov"/></svg>Movimentações</span>
+  <span><svg class="i"><use href="#i-mais"/></svg>Mais</span>
+</nav>
+
+<script>
+const estado = new URLSearchParams(location.search).get("estado") || "camera";
+const feed = '<img class="feed" src="../../dados/fotos/ALM000023-1.jpg" alt="">';
+const topo = '<div class="cam-topo"><span></span><button class="btn-redondo" aria-pressed="false" aria-label="Lanterna"><svg class="i"><use href="#i-luz"/></svg></button></div>';
+const painel = `<div class="painel">
+  <div class="digitar"><label><svg class="i"><use href="#i-teclado"/></svg><span>Digitar código</span></label><button class="btn sec" aria-label="Tirar foto"><svg class="i"><use href="#i-cam"/></svg>Foto</button></div>
+</div>`;
+const html = {
+  camera: `<div class="camera">${feed}${topo}<div class="janela"><i></i><i></i><i></i><i></i></div>
+    <div class="instr">Aponte para a etiqueta<small>QR Code ou código de barras</small></div></div>${painel}`,
+  lido: `<div class="camera">${feed}${topo}<div class="janela lido"><i></i><i></i><i></i><i></i></div>
+    <div class="lido-faixa"><img src="../../dados/fotos/ALM000023-1.jpg" alt=""><div><b>SENSOR DE PRESSAO 0-10BAR</b><span class="cod">ALM000023</span></div><span class="abrindo"><svg class="i"><use href="#i-check"/></svg>Abrindo</span></div></div>${painel}`,
+  "nao-encontrado": `<div class="camera">${feed}<div class="janela"><i></i><i></i><i></i><i></i></div>
+    <div class="folha">
+      <h2><svg class="i"><use href="#i-alerta"/></svg>Nenhum item com este código</h2>
+      <div class="lido-txt">Lido: 7891234567895</div>
+      <p>A etiqueta pode não ser do almoxarifado. Procure o item pelo nome ou pela foto.</p>
+      <div class="duas-btn"><button class="btn sec"><svg class="i"><use href="#i-busca"/></svg>Buscar item</button><button class="btn prim"><svg class="i"><use href="#i-ler"/></svg>Ler de novo</button></div>
+    </div></div>`,
+  "sem-camera": `<div class="sem-cam">
+      <span class="ic"><svg class="i"><use href="#i-cam-off"/></svg></span>
+      <h2>Câmera ao vivo bloqueada</h2>
+      <p>O navegador não liberou a câmera. Tire uma foto da etiqueta: o código é lido da foto.</p>
+      <button class="btn prim"><svg class="i"><use href="#i-cam"/></svg>Tirar foto da etiqueta</button>
+      <span class="link" style="font-size:15px">Como liberar a câmera</span>
+    </div>${painel.replace(/<button class="btn sec"[\s\S]*?<\/button>/, '<button class="btn sec">Abrir</button>')}`,
+};
+document.getElementById("cel").innerHTML = html[estado] || html.camera;
+if (window.top !== window) document.getElementById("aviso").style.display = "none";
+</script>
+</body>
+</html>

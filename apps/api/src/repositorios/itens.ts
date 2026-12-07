@@ -56,3 +56,19 @@ export async function buscarItem(codigo: string): Promise<ItemDetalhe | null> {
   const { criadoEm: _c, atualizadoEm: _u, ...resto } = item;
   return resto;
 }
+
+/** Itens cuja etiqueta MNT, já normalizada pelo chamador, é igual a `etiqueta`. */
+export async function buscarPorEtiquetaMnt(
+  etiqueta: string,
+  normalizar: (t: string) => string,
+): Promise<{ codigo: string; ativo: boolean }[]> {
+  // Até ~200 itens (CLAUDE.md §10): comparar em memória evita depender do collation do banco.
+  const comEtiqueta = await prisma.item.findMany({
+    where: { etiquetaMnt: { not: null } },
+    select: { codigo: true, ativo: true, etiquetaMnt: true },
+    orderBy: { numero: "asc" },
+  });
+  return comEtiqueta
+    .filter((i) => normalizar(i.etiquetaMnt!) === etiqueta)
+    .map(({ codigo, ativo }) => ({ codigo, ativo }));
+}

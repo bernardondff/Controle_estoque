@@ -3,6 +3,7 @@ import { autenticar } from "./auth/autenticacao.js";
 import { PASTA_UPLOADS } from "./config.js";
 import { rotasMe } from "./rotas/me.js";
 import { rotasItens } from "./rotas/itens.js";
+import { rotasLeitura } from "./rotas/leitura.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -11,7 +12,7 @@ app.use(express.json());
 app.use("/api", autenticar);
 // Fotos dos itens (no esboço, pasta local; em produção, bucket).
 app.use("/api/fotos", express.static(PASTA_UPLOADS, { maxAge: "1h", fallthrough: false }));
-app.use("/api", rotasMe, rotasItens);
+app.use("/api", rotasMe, rotasItens, rotasLeitura);
 
 app.use("/api", (_req, res) => {
   res.status(404).json({ erro: "Rota não encontrada." });

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link, useLocation, useSearchParams } from "react-router";
 import { LayoutGrid, PackageSearch, RefreshCw, Rows3, Search, X } from "lucide-react";
 import { useConsulta } from "../hooks/useConsulta";
 import { EstadoVazio } from "../componentes/EstadoVazio";
@@ -19,6 +19,14 @@ export function Estoque() {
     localStorage.getItem(CHAVE_VISAO) === "tabela" ? "tabela" : "cartoes",
   );
   useEffect(() => localStorage.setItem(CHAVE_VISAO, visao), [visao]);
+
+  // Vindo de "Buscar item" na leitura: foco no campo de busca visível (celular ou cabeçalho).
+  const local = useLocation();
+  useEffect(() => {
+    if (!(local.state as { focarBusca?: boolean } | null)?.focarBusca) return;
+    const celular = matchMedia("(max-width: 639px)").matches;
+    document.getElementById(celular ? "busca-celular" : "campo-leitor")?.focus();
+  }, [local.key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const consulta = new URLSearchParams({ categoria: "EST" });
   if (busca) consulta.set("busca", busca);
@@ -118,6 +126,7 @@ function BuscaCelular({ valor, aoMudar }: { valor: string; aoMudar: (v: string) 
     <label className="busca-celular">
       <Search size={20} aria-hidden />
       <input
+        id="busca-celular"
         type="search"
         placeholder="Buscar por nome ou código"
         aria-label="Buscar por nome ou código"

@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>Estados em 360 px</title>
+<body style="margin:0;padding:16px;background:#c9ced6;font-family:system-ui;display:flex;gap:16px">
+<script>
+// Uso: ver-estados.html?p=etapa4-leitura.html&e=camera,lido,nao-encontrado,sem-camera&h=720
+const q = new URLSearchParams(location.search);
+for (const e of (q.get("e") || "").split(",")) {
+  document.write('<figure style="margin:0"><figcaption style="font-size:15px;margin:0 0 6px">' + e + '</figcaption><iframe src="' + q.get("p") + '?estado=' + e + '" width="360" height="' + (q.get("h") || 720) + '" style="border:0;display:block;background:#fff"></iframe></figure>');
+}
+</script>
+</body>
