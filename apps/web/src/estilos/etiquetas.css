@@ -1,0 +1,103 @@
+/* ---------- Imprimir etiquetas (etapa 8) ---------- */
+.etq-topo { display: grid; gap: 4px; margin-bottom: 16px; }
+.etq-topo .voltar { justify-self: start; }
+.etq-topo .tela-titulo { margin: 0; }
+.etq-sub { margin: 0; color: var(--texto-suave); }
+
+.etq-grade { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: start; }
+
+.etq-selecao { background: var(--cartao); border: 1px solid var(--borda); border-radius: var(--raio-m); overflow: hidden; }
+.etq-selecao-topo { display: grid; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--borda); }
+.etq-rapidos { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; font-size: 14px; color: var(--texto-suave); }
+.etq-rapidos .chip { min-height: 40px; }
+.etq-msg { padding: 20px 16px; margin: 0; color: var(--texto-suave); }
+
+.etq-lista { list-style: none; margin: 0; padding: 0; }
+.etq-lista li { display: flex; align-items: center; gap: 12px; padding: 0 16px 0 0; border-bottom: 1px solid var(--borda); min-height: 64px; }
+.etq-lista li:last-child { border-bottom: 0; }
+.etq-lista li.marcado { background: #F3F8FC; }
+.etq-lista label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 8px 0 8px 16px; cursor: pointer; min-height: 64px; }
+.etq-lista input[type="checkbox"] { width: 26px; height: 26px; margin: 0 6px; accent-color: var(--acao); flex: none; cursor: pointer; }
+.etq-mini { width: 48px; height: 36px; object-fit: cover; border-radius: 4px; flex: none; background: #E9EDF2; }
+.etq-nome { min-width: 0; display: grid; }
+.etq-nome b { font-weight: 500; font-size: 15px; line-height: 1.25; }
+.etq-nome .mini-tag { margin-left: 6px; vertical-align: 1px; }
+
+.etq-copias { display: flex; align-items: center; border: 1px solid #C9D0D9; border-radius: var(--raio-p); background: #fff; flex: none; }
+.etq-copias button {
+  width: var(--toque); height: 42px; border: 0; background: transparent; color: var(--marca-marinho);
+  display: grid; place-items: center; cursor: pointer;
+}
+.etq-copias button:disabled { color: #B5BDC8; cursor: default; }
+.etq-copias output { min-width: 30px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.etq-folha-bloco {
+  position: sticky; top: 16px; display: grid; gap: 12px; background: var(--cartao);
+  border: 1px solid var(--borda); border-radius: var(--raio-m); padding: 16px;
+}
+.etq-resumo { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-weight: 500; }
+.etq-ajuda { margin: 0; font-size: 14px; color: var(--texto-suave); }
+.etq-ajuda b { color: var(--texto); }
+
+/* Prévia da folha A4: posições em % das medidas reais (210 × 297 mm; etiqueta 99,1 × 38,1). */
+.etq-folha {
+  position: relative; width: 100%; max-width: 348px; margin: 0 auto; aspect-ratio: 210 / 297;
+  background: #fff; border: 1px solid #D8DDE3; box-shadow: 0 1px 3px rgba(20, 30, 50, .14);
+  container-type: inline-size;
+}
+.etq-pos {
+  position: absolute; width: 47.19%; height: 12.83%; padding: 0; border: 1px dashed #C9D0D8; border-radius: 3px;
+  background: #fff; cursor: pointer; overflow: hidden; color: var(--texto); font: inherit; text-align: left;
+}
+.etq-pos:nth-child(odd) { left: 2.214%; }
+.etq-pos:nth-child(even) { left: 50.595%; }
+.etq-pos:nth-child(1), .etq-pos:nth-child(2) { top: 5.101%; }
+.etq-pos:nth-child(3), .etq-pos:nth-child(4) { top: 17.929%; }
+.etq-pos:nth-child(5), .etq-pos:nth-child(6) { top: 30.758%; }
+.etq-pos:nth-child(7), .etq-pos:nth-child(8) { top: 43.586%; }
+.etq-pos:nth-child(9), .etq-pos:nth-child(10) { top: 56.414%; }
+.etq-pos:nth-child(11), .etq-pos:nth-child(12) { top: 69.242%; }
+.etq-pos:nth-child(13), .etq-pos:nth-child(14) { top: 82.071%; }
+.etq-pos:hover { border-color: var(--acao); }
+.etq-pos.pulada { background: repeating-linear-gradient(135deg, #F3F5F8 0 6px, #E7EBF0 6px 12px); border-style: solid; border-color: #DDE2E8; }
+.etq-pos.inicio { outline: 3px solid var(--acao); outline-offset: -2px; border-color: transparent; }
+.etq-pos-num { position: absolute; left: 4px; top: 1px; font-size: max(10px, 3cqw); color: #8A94A3; }
+.etq-pos-branco { position: absolute; inset: 0; display: grid; place-items: center; font-size: max(10px, 3.2cqw); color: #8A94A3; }
+.etq-pos-etq { position: absolute; inset: 0; display: flex; align-items: center; gap: 4px; padding: 0 4px 0 6px; }
+.etq-pos-etq svg { flex: none; width: 9cqw; height: 9cqw; }
+.etq-pos-etq > span { min-width: 0; display: grid; line-height: 1.15; }
+.etq-pos-etq b { font-size: max(9px, 2.5cqw); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.etq-pos-etq span span { font-size: max(9px, 3cqw); font-weight: 700; }
+.etq-pos-etq i { font-style: normal; font-size: max(8px, 2.1cqw); font-weight: 600; color: #fff; background: var(--mnt); border-radius: 3px; padding: 0 3px; justify-self: start; margin-top: 1px; }
+
+.etq-rodape {
+  position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 12px; justify-content: flex-end;
+  margin-top: 16px; padding: 12px 0; background: rgba(241, 243, 246, .96); border-top: 1px solid var(--borda);
+}
+.etq-rodape-resumo { margin-right: auto; color: var(--texto-suave); font-size: 15px; }
+.etq-rodape .btn-ler { min-width: 200px; }
+
+/* Tablet em pé e celular: folha embaixo; o rodapé com "Gerar PDF" fica fixo. */
+@media (max-width: 899px) {
+  .etq-grade { grid-template-columns: minmax(0, 1fr); }
+  .etq-grade > * { min-width: 0; }
+  .etq-folha-bloco { position: static; }
+  .etq-rodape {
+    position: fixed; left: 0; right: 0; bottom: 0; margin: 0; background: #fff;
+    padding: 10px 20px calc(10px + env(safe-area-inset-bottom));
+  }
+  .etq { padding-bottom: 72px; }
+}
+@media (max-width: 639px) {
+  .etq-rodape { padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
+  .etq-rodape .btn-ler { min-width: 0; flex: 1; }
+  .etq-rodape-resumo { flex: 1; font-size: 14px; }
+  .etq-lista li { flex-wrap: wrap; padding: 0 12px 8px 0; }
+  .etq-lista li:not(.marcado) { padding-bottom: 0; }
+  .etq-lista label { flex-basis: 100%; padding-left: 12px; }
+  .etq-copias { margin-left: 62px; }
+  .etq-sub { font-size: 15px; }
+}
+.etq-so-marcados { margin-left: auto; }
+.etq-rapidos .chip:disabled { opacity: .5; cursor: default; }
+@media (max-width: 639px) { .etq-so-marcados { margin-left: 0; } }

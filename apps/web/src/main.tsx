@@ -14,6 +14,7 @@ import "./estilos/acesso.css";
 import "./estilos/usuarios.css";
 import "./estilos/historico.css";
 import "./estilos/cadastro.css";
+import "./estilos/etiquetas.css";
 import { SessaoProvider } from "./sessao";
 import { BarraInferiorProvider } from "./barraInferior";
 import { AvisosProvider } from "./avisos";

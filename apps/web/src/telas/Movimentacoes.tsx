@@ -1,10 +1,11 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
-import { ArrowLeftRight, Download, RefreshCw, SearchX, SlidersHorizontal, X } from "lucide-react";
+import { ArrowLeftRight, ChevronRight, Download, RefreshCw, SearchX, SlidersHorizontal, X } from "lucide-react";
 import { useConsulta } from "../hooks/useConsulta";
 import { EstadoVazio } from "../componentes/EstadoVazio";
 import { FotoItem } from "../componentes/FotoItem";
 import { TIPO, Tipo, variacao } from "../componentes/HistoricoItem";
+import { DetalheMovimentacao } from "../componentes/DetalheMovimentacao";
 import type { LinhaHistorico, PaginaHistorico, TipoMovimentacao } from "../tipos";
 import { diaEmSaoPaulo, diaParaTexto, formatarHora, formatarSoData, rotuloDoDia, somarDias } from "../util/formato";
 
@@ -95,6 +96,7 @@ export function Movimentacoes() {
   const usuarios = useConsulta<{ id: string; nome: string }[]>("/movimentacoes/usuarios", 0).dados ?? [];
 
   const [painelAberto, setPainelAberto] = useState(false);
+  const [detalhe, setDetalhe] = useState<LinhaHistorico | null>(null);
 
   function alterar(mudancas: Partial<Record<keyof Filtros, string>>) {
     const p = new URLSearchParams(params);
@@ -195,8 +197,8 @@ export function Movimentacoes() {
         )
       ) : (
         <div className={atualizando ? "hist-resultado atualizando" : "hist-resultado"} aria-busy={atualizando}>
-          <TabelaHistorico linhas={linhas} />
-          <ListaHistorico linhas={linhas} />
+          <TabelaHistorico linhas={linhas} aoAbrir={setDetalhe} />
+          <ListaHistorico linhas={linhas} aoAbrir={setDetalhe} />
           <div className="hist-mais">
             <span>Mostrando {linhas.length} de {dados!.total}</span>
             {linhas.length < dados!.total && (
@@ -211,6 +213,10 @@ export function Movimentacoes() {
             )}
           </div>
         </div>
+      )}
+
+      {detalhe && (
+        <DetalheMovimentacao m={detalhe} aoFechar={() => setDetalhe(null)} aoEstornar={() => void recarregar()} />
       )}
 
       {painelAberto && (
@@ -385,7 +391,12 @@ function Observacao({ m }: { m: LinhaHistorico }) {
   return m.observacao ? <span className="hist-obs">{m.observacao}</span> : null;
 }
 
-function TabelaHistorico({ linhas }: { linhas: LinhaHistorico[] }) {
+/** Clique na linha abre o detalhe, menos quando foi num link ou botão dentro dela. */
+const cliqueNaLinha = (abrir: () => void) => (e: React.MouseEvent) => {
+  if (!(e.target as HTMLElement).closest("a, button")) abrir();
+};
+
+function TabelaHistorico({ linhas, aoAbrir }: { linhas: LinhaHistorico[]; aoAbrir: (m: LinhaHistorico) => void }) {
   return (
     <div className="tabela-moldura hist-tabela">
       <table className="tabela">
@@ -400,13 +411,14 @@ function TabelaHistorico({ linhas }: { linhas: LinhaHistorico[] }) {
             <th scope="col" className="col-desk">OS / NF</th>
             <th scope="col">Motivo<span className="so-tablet"> e destino</span></th>
             <th scope="col" className="col-desk">Usuário</th>
+            <th scope="col" className="hist-col-ver"><span className="sr-only">Detalhes</span></th>
           </tr>
         </thead>
         <tbody>
           {linhas.map((m) => {
             const destino = [m.estacao, m.os].filter(Boolean).join(" · ");
             return (
-              <tr key={m.id} className={m.estornada ? "estornada" : undefined}>
+              <tr key={m.id} className={`hist-linha${m.estornada ? " estornada" : ""}`} onClick={cliqueNaLinha(() => aoAbrir(m))}>
                 <td className="hist-quando">
                   {formatarSoData(m.dataHora)}
                   <small>{formatarHora(m.dataHora)}<span className="so-tablet"> · {m.usuario.nome}</span></small>
@@ -432,6 +444,12 @@ function TabelaHistorico({ linhas }: { linhas: LinhaHistorico[] }) {
                   <span className="so-tablet hist-destino"><Tipo m={m} />{destino && ` · ${destino}`}</span>
                 </td>
                 <td className="col-desk">{m.usuario.nome}</td>
+                <td className="hist-col-ver">
+                  <button type="button" className="hist-ver" aria-label={`Detalhes: ${TIPO[m.tipo].rotulo} de ${m.item.nome}, ${formatarSoData(m.dataHora)} ${formatarHora(m.dataHora)}`}
+                    onClick={() => aoAbrir(m)}>
+                    <ChevronRight size={20} aria-hidden />
+                  </button>
+                </td>
               </tr>
             );
           })}
@@ -441,8 +459,8 @@ function TabelaHistorico({ linhas }: { linhas: LinhaHistorico[] }) {
   );
 }
 
-/** Celular: cartões agrupados por dia; o cartão inteiro abre a ficha do item. */
-function ListaHistorico({ linhas }: { linhas: LinhaHistorico[] }) {
+/** Celular: cartões agrupados por dia; o cartão abre o detalhe da movimentação. */
+function ListaHistorico({ linhas, aoAbrir }: { linhas: LinhaHistorico[]; aoAbrir: (m: LinhaHistorico) => void }) {
   const hoje = diaEmSaoPaulo();
   const grupos: { dia: string; rotulo: string; itens: LinhaHistorico[] }[] = [];
   for (const m of linhas) {
@@ -458,7 +476,7 @@ function ListaHistorico({ linhas }: { linhas: LinhaHistorico[] }) {
           <ul>
             {g.itens.map((m) => (
               <li key={m.id} className={m.estornada ? "estornada" : undefined}>
-                <Link to={`/itens/${m.item.codigo}`} className="hist-cartao">
+                <button type="button" className="hist-cartao" onClick={() => aoAbrir(m)}>
                   <FotoItem src={m.item.foto} className="hist-cartao-foto" />
                   <span className="hist-cartao-nome">
                     <b>{m.item.nome}</b>
@@ -472,7 +490,7 @@ function ListaHistorico({ linhas }: { linhas: LinhaHistorico[] }) {
                     <Observacao m={m} />
                   </span>
                   <span className="hist-cartao-saldo"><Saldo m={m} /></span>
-                </Link>
+                </button>
               </li>
             ))}
           </ul>

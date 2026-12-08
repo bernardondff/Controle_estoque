@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Proposta — etiquetas em PDF e estorno</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --marca-marinho:#28285C;--marca-azul:#0079BC;--fundo:#F1F3F6;--cartao:#fff;--borda:#E2E6EB;
+  --texto:#1A1D26;--texto-suave:#5B6573;--acao:#0079BC;--ok:#39753A;--zerado:#B44043;--alerta:#DF4B30;--critico:#FF8D03;
+  --raio-p:6px;--raio-m:10px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Fira Sans",system-ui,sans-serif;font-size:16px;line-height:1.45;color:var(--texto);background:var(--fundo)}
+button,input,select,textarea{font:inherit;color:inherit}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.aviso-p{background:#FFF7E6;border-bottom:1px solid #F3D9A6;color:#5A4410;font-size:13px;padding:6px 16px;text-align:center}
+.tela{display:none}
+body[data-tela=etiquetas] .t-etq, body[data-tela=etiqueta] .t-zoom, body[data-tela=estorno] .t-hist{display:block}
+
+/* Cabeçalho e abas (iguais ao sistema) */
+.cab{background:linear-gradient(90deg,var(--marca-marinho),var(--marca-azul));color:#fff;height:64px;display:flex;align-items:center;padding:0 20px;gap:20px}
+.logo{width:132px;height:36px;border:1.5px dashed rgba(255,255,255,.7);border-radius:4px;display:grid;place-items:center;font-size:13px;flex:none}
+.cab .campo-l{flex:1;max-width:520px;margin:0 auto;height:44px;background:#fff;border-radius:6px;color:#737D8C;display:flex;align-items:center;padding:0 12px;gap:10px}
+.cab .dir{margin-left:auto;display:flex;gap:12px;align-items:center}
+.selo{background:var(--alerta);border-radius:18px;height:36px;padding:0 12px;display:flex;align-items:center;gap:6px;font-weight:600}
+.av{width:36px;height:36px;border-radius:50%;background:#fff;color:var(--marca-marinho);display:grid;place-items:center;font-weight:600;font-size:14px}
+.abas{background:var(--fundo);border-bottom:1px solid var(--borda);display:flex;gap:2px;padding:0 20px}
+.abas a{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:116px;padding:10px 16px 9px;color:var(--texto-suave);text-decoration:none;font-size:14px;font-weight:500;border-bottom:3px solid transparent;border-radius:6px 6px 0 0}
+.abas a.at{background:#fff;color:var(--marca-azul);border-bottom-color:var(--marca-marinho)}
+.abas .dir-a{margin-left:auto}
+.barra{display:none}
+main{max-width:1440px;margin:0 auto;padding:20px 20px 40px}
+h1{font-size:24px;font-weight:600;color:var(--marca-marinho);margin:0}
+h2{font-size:18px;font-weight:600;color:var(--marca-marinho);margin:0}
+.sub{color:var(--texto-suave);margin:4px 0 0}
+.btn{min-height:44px;border-radius:var(--raio-p);border:1px solid #C2CAD4;background:#fff;color:var(--marca-marinho);padding:0 16px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn.prim{background:var(--acao);border-color:var(--acao);color:#fff;font-weight:600}
+.btn.marinho{background:var(--marca-marinho);border-color:var(--marca-marinho);color:#fff;font-weight:600}
+.btn.grande{min-height:52px;font-size:17px}
+.btn.link{border:0;background:none;color:var(--acao);padding:0 4px;text-decoration:underline;text-underline-offset:3px}
+.cod{font-size:13px;color:var(--texto-suave);letter-spacing:.02em}
+.bloco{background:var(--cartao);border:1px solid var(--borda);border-radius:var(--raio-m);padding:16px 18px}
+.inp{height:44px;border:1px solid #C2CAD4;border-radius:var(--raio-p);padding:0 12px;background:#fff;width:100%;font-size:16px;display:flex;align-items:center;gap:8px;color:#737D8C}
+
+/* ---------- Etiqueta (unidade = mm × --u px) ---------- */
+.etq{--u:3.78px;width:calc(99.1*var(--u));height:calc(38.1*var(--u));background:#fff;position:relative;overflow:hidden;color:#111;font-family:"Fira Sans",sans-serif}
+.etq .qr{position:absolute;left:calc(3*var(--u));top:calc(4.5*var(--u));width:calc(29*var(--u));height:calc(29*var(--u))}
+.etq .dir{position:absolute;left:calc(35*var(--u));right:calc(3*var(--u));top:calc(3.6*var(--u));bottom:calc(3*var(--u));display:flex;flex-direction:column}
+.etq .nome{font-weight:600;font-size:calc(3.4*var(--u));line-height:1.15;max-height:calc(7.9*var(--u));overflow:hidden;text-transform:none}
+.etq .codg{font-weight:700;font-size:calc(5.2*var(--u));letter-spacing:.03em;margin-top:calc(.6*var(--u));line-height:1.1}
+.etq .barras{margin-top:auto;height:calc(10.5*var(--u));width:100%}
+.etq .rod{display:flex;justify-content:space-between;align-items:center;font-size:calc(2.3*var(--u));color:#333;margin-top:calc(.7*var(--u))}
+.etq .faixa-mnt{background:#28285C;color:#fff;font-weight:600;padding:0 calc(1.2*var(--u));border-radius:calc(.6*var(--u));letter-spacing:.04em}
+.etq.mnt .codg{font-size:calc(4.6*var(--u))}
+
+/* ---------- Tela Etiquetas ---------- */
+.etq-topo{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.etq-topo .voltar{display:flex;align-items:center;gap:4px;color:var(--acao);text-decoration:none;font-weight:500;width:100%;font-size:15px}
+.etq-grade{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;align-items:start}
+.selecao{padding:0;overflow:hidden}
+.selecao .cab-s{padding:14px 16px;border-bottom:1px solid var(--borda);display:grid;gap:10px}
+.rapidos{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--texto-suave)}
+.chip{height:38px;border-radius:19px;border:1px solid #C2CAD4;background:#fff;padding:0 14px;font-size:15px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--texto)}
+.lista-sel{list-style:none;margin:0;padding:0;max-height:none}
+.lista-sel li{display:grid;grid-template-columns:44px 48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--borda);min-height:64px}
+.lista-sel li.marcado{background:#F3F8FC}
+.caixa{width:26px;height:26px;border:2px solid #8A94A3;border-radius:5px;display:grid;place-items:center;margin-left:6px;background:#fff}
+.marcado .caixa{background:var(--acao);border-color:var(--acao);color:#fff}
+.caixa svg{width:18px;height:18px;stroke-width:3}
+.lista-sel img{width:48px;height:36px;object-fit:cover;border-radius:4px}
+.lista-sel b{font-weight:500;font-size:15px;display:block;line-height:1.25}
+.mini-tag{font-size:12px;font-weight:600;background:var(--marca-marinho);color:#fff;border-radius:9px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+.copias{display:flex;align-items:center;border:1px solid #C2CAD4;border-radius:var(--raio-p);height:44px;background:#fff}
+.copias button{width:44px;height:42px;border:0;background:none;font-size:22px;color:var(--marca-marinho);cursor:pointer}
+.copias span{min-width:30px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.lista-sel li:not(.marcado) .copias{visibility:hidden}
+
+.folha-bloco{position:sticky;top:16px;display:grid;gap:14px}
+.folha-bloco .resumo{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.folha-bloco .resumo b{font-size:22px;font-variant-numeric:tabular-nums;color:var(--marca-marinho)}
+.folha{--k:1.72px;width:calc(210*var(--k));height:calc(297*var(--k));background:#fff;margin:0 auto;box-shadow:0 1px 3px rgba(20,30,50,.18);position:relative;border:1px solid #D8DDE3}
+.pos{position:absolute;width:calc(99.1*var(--k));height:calc(38.1*var(--k));border:1px dashed #C9D0D8;border-radius:3px;overflow:hidden;display:grid;place-items:center;font-size:12px;color:#8A94A3;cursor:pointer}
+.pos .etq{--u:var(--k);position:absolute;inset:0}
+.pos.pulada{background:repeating-linear-gradient(135deg,#F3F5F8 0 6px,#E7EBF0 6px 12px);border-style:solid;border-color:#DDE2E8}
+.pos.inicio{outline:3px solid var(--acao);outline-offset:-2px;border-color:transparent}
+.pos .num{position:absolute;left:4px;top:2px;font-size:11px;color:#8A94A3}
+.ajuda-pos{font-size:14px;color:var(--texto-suave);margin:0}
+.ajuda-pos b{color:var(--texto)}
+.acoes-f{display:grid;gap:8px}
+
+/* ---------- Zoom da etiqueta ---------- */
+.zoom-grade{display:grid;grid-template-columns:repeat(2,max-content);gap:28px 36px;justify-content:center;margin-top:20px}
+.zoom-grade figure{margin:0;display:grid;gap:10px}
+.zoom-grade figcaption{font-size:15px;color:var(--texto-suave);max-width:400px}
+.zoom-grade figcaption b{color:var(--texto)}
+.zoom-grade .etq{--u:4px;outline:1px solid #C9D0D8;border-radius:6px}
+.cotas{font-size:14px;color:var(--texto-suave);max-width:860px;margin:28px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.cotas div{background:#fff;border:1px solid var(--borda);border-radius:var(--raio-m);padding:12px 14px}
+.cotas b{display:block;color:var(--marca-marinho);font-size:15px;margin-bottom:2px}
+
+/* ---------- Histórico + estorno ---------- */
+.hist-topo{display:flex;align-items:flex-end;gap:12px;margin-bottom:14px}
+.hist-topo .sub{margin:0 0 3px;font-size:15px}
+.tabela{background:var(--cartao);border:1px solid var(--borda);border-radius:var(--raio-m);overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:500;color:var(--texto-suave);font-size:14px;padding:10px 12px;background:#F7F9FB;border-bottom:1px solid var(--borda);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--borda);vertical-align:middle}
+td.num,th.num{text-align:right}
+tr.sel td{background:#EAF3FA}
+tr.sel td:first-child{box-shadow:inset 4px 0 0 var(--acao)}
+.it{display:flex;gap:10px;align-items:center}
+.it img{width:42px;height:32px;object-fit:cover;border-radius:4px}
+.it b{font-weight:500;display:block;line-height:1.2}
+.tp{display:inline-flex;gap:6px;align-items:center;font-weight:500}
+.q{font-weight:600;font-variant-numeric:tabular-nums}
+.sd{color:var(--texto-suave);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sd b{color:var(--texto)}
+.estornada b.n{text-decoration:line-through;color:var(--texto-suave)}
+.estornada .q{text-decoration:line-through;color:var(--texto-suave)}
+.marca-e{font-size:12px;border:1px solid #B8C0CA;border-radius:9px;padding:0 7px;color:var(--texto-suave);margin-left:6px}
+.obs{display:block;font-size:13px;color:var(--texto-suave);font-style:italic}
+.ver{color:var(--texto-suave)}
+
+.fundo-escuro{position:fixed;inset:0;background:rgba(20,26,40,.42);z-index:5}
+.painel{position:fixed;top:0;right:0;bottom:0;width:460px;background:#fff;z-index:6;display:flex;flex-direction:column;box-shadow:-8px 0 24px rgba(20,30,50,.18)}
+.painel .p-cab{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--borda)}
+.painel .fechar{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;color:var(--texto-suave);margin-right:-10px}
+.painel .p-corpo{padding:18px 20px;overflow:auto;display:grid;gap:16px;align-content:start;flex:1}
+.painel .p-rod{padding:14px 20px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--borda);display:flex;gap:10px}
+.painel .p-rod .btn{flex:1}
+.orig{border:1px solid var(--borda);border-radius:var(--raio-m);overflow:hidden}
+.orig .topo-o{display:flex;gap:12px;align-items:center;padding:12px;background:#F7F9FB;border-bottom:1px solid var(--borda)}
+.orig .topo-o img{width:72px;height:54px;object-fit:cover;border-radius:6px}
+.orig .topo-o b{display:block;font-weight:600;line-height:1.2}
+.orig dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;padding:12px 14px;font-size:15px}
+.orig dt{color:var(--texto-suave)}
+.orig dd{margin:0;font-weight:500}
+.efeito{display:flex;align-items:center;gap:14px;background:#F3F8FC;border:1px solid #CFE3F2;border-radius:var(--raio-m);padding:12px 14px}
+.efeito .num-s{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--marca-marinho);line-height:1}
+.efeito .seta{color:var(--texto-suave)}
+.efeito p{margin:0;font-size:15px}
+.campo label{display:block;font-weight:500;margin-bottom:6px}
+.campo label small{font-weight:400;color:var(--texto-suave);font-size:14px}
+.campo textarea{width:100%;min-height:84px;border:1px solid #C2CAD4;border-radius:var(--raio-p);padding:10px 12px;font-size:16px;resize:vertical}
+.sugestoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sugestoes .chip{height:36px;font-size:14px}
+.nota{font-size:14px;color:var(--texto-suave);margin:0;display:flex;gap:8px}
+.nota svg{width:18px;height:18px;margin-top:2px}
+
+/* ---------- Tablet ---------- */
+@media (max-width:1100px){
+  .etq-grade{grid-template-columns:minmax(0,1fr) 340px}
+  .folha{--k:1.46px}
+}
+@media (max-width:900px){
+  .etq-grade{grid-template-columns:1fr}
+  .folha-bloco{position:static}
+  .folha{--k:1.6px}
+  .col-desk{display:none}
+}
+/* ---------- Celular ---------- */
+@media (max-width:640px){
+  .cab{padding:0 12px;gap:10px}
+  .cab .campo-l{display:none}
+  .logo{width:112px}
+  .abas{display:none}
+  main{padding:14px 12px 150px}
+  h1{font-size:21px}
+  .barra{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;height:64px;background:#fff;border-top:1px solid var(--borda)}
+  .barra a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;color:var(--texto-suave);text-decoration:none;font-weight:500}
+  .barra a.at{color:var(--marca-azul)}
+  .barra .c{width:52px;height:52px;border-radius:50%;background:var(--marca-azul);color:#fff;display:grid;place-items:center;margin-top:-22px}
+  /* lista de cartões do histórico */
+  .tabela table{display:none}
+  .cartoes{display:block}
+  .painel{top:auto;left:0;width:auto;max-height:92vh;border-radius:16px 16px 0 0}
+  .painel .p-cab{padding:14px 16px}
+  .painel .p-corpo{padding:14px 16px}
+  .painel .p-rod{padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+  .lista-sel li{grid-template-columns:36px 44px minmax(0,1fr);padding:8px 12px}
+  .lista-sel li .copias{grid-column:3;justify-self:start}
+  .lista-sel li:not(.marcado) .copias{display:none}
+  .folha-bloco .folha{display:none}
+  .rodape-m{position:fixed;left:0;right:0;bottom:64px;background:#fff;border-top:1px solid var(--borda);padding:10px 12px;display:flex;gap:10px;align-items:center;z-index:2}
+  .zoom-grade{grid-template-columns:1fr}
+  .zoom-grade .etq{--u:3.3px}
+  .cotas{grid-template-columns:1fr}
+}
+.cartoes{display:none}
+.rodape-m{display:none}
+@media (max-width:900px){.rodape-m{display:flex;position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--borda);padding:10px 20px;gap:10px;align-items:center;z-index:2}.folha-bloco .acoes-f{display:none}main{padding-bottom:96px}}
+@media (max-width:640px){.rodape-m{bottom:64px;padding:10px 12px}main{padding-bottom:150px}}
+.cartoes ul{list-style:none;margin:0;padding:0}
+.cartoes li{display:grid;grid-template-columns:48px 1fr auto;gap:10px;padding:10px 12px;border-bottom:1px solid var(--borda);align-items:center}
+.cartoes li img{width:48px;height:36px;object-fit:cover;border-radius:4px}
+.cartoes li b{font-weight:500;display:block;line-height:1.2;font-size:15px}
+.cartoes .dia{font-size:14px;font-weight:600;color:var(--texto-suave);padding:10px 12px 4px;background:#F7F9FB;border-bottom:1px solid var(--borda)}
+</style>
+</head>
+<body data-tela="etiquetas">
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-pac" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/></symbol>
+  <symbol id="i-mov" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 12h8M12 8v8"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-busca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-volta" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 12h16M4 6h16M4 18h16"/></symbol>
+  <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol>
+  <symbol id="i-inv" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+</svg>
+
+<div class="aviso-p">Proposta da etapa 8. QR e código de barras desenhados só para ilustrar; estações, OS e usuários são exemplos fictícios.</div>
+<header class="cab">
+  <div class="logo">logo SCGÁS</div>
+  <div class="campo-l"><svg class="i"><use href="#i-scan"/></svg>Ler código ou buscar item</div>
+  <div class="dir"><span class="selo"><svg class="i"><use href="#i-alerta"/></svg>28</span><span class="av">AD</span></div>
+</header>
+<nav class="abas">
+  <a href="#"><svg class="i"><use href="#i-pac"/></svg>Estoque</a>
+  <a href="#" class="a-hist"><svg class="i"><use href="#i-mov"/></svg>Movimentações</a>
+  <a href="#"><svg class="i"><use href="#i-db"/></svg>Catálogo MNT</a>
+  <a href="#" class="dir-a a-cad"><svg class="i"><use href="#i-plus"/></svg>Cadastro</a>
+  <a href="#"><svg class="i"><use href="#i-users"/></svg>Usuários</a>
+</nav>
+
+<main>
+<!-- ======================= ETIQUETAS ======================= -->
+<section class="tela t-etq">
+  <div class="etq-topo">
+    <a href="#" class="voltar"><svg class="i"><use href="#i-volta"/></svg>Cadastro</a>
+    <div>
+      <h1>Imprimir etiquetas</h1>
+      <p class="sub">Marque os itens e quantas etiquetas de cada. Folha A4 com 14 etiquetas de 99 × 38 mm.</p>
+    </div>
+  </div>
+
+  <div class="etq-grade">
+    <div class="bloco selecao">
+      <div class="cab-s">
+        <div class="inp"><svg class="i"><use href="#i-busca"/></svg>Buscar nome, código ou etiqueta</div>
+        <div class="rapidos">Marcar:
+          <button class="chip">Todos de estoque</button>
+          <button class="chip">Todos MNT</button>
+          <button class="btn link">Desmarcar todos</button>
+        </div>
+      </div>
+      <ul class="lista-sel" id="lista-sel"></ul>
+    </div>
+
+    <aside class="folha-bloco">
+      <div class="bloco" style="display:grid;gap:14px">
+        <div class="resumo"><span><b id="tot">5</b> etiquetas · 3 itens</span><span class="cod">1 folha</span></div>
+        <div class="folha" id="folha"></div>
+        <p class="ajuda-pos"><b>Folha já usada?</b> Toque na primeira etiqueta livre: as de antes ficam em branco. Começando na <b>posição 3</b>.</p>
+        <div class="acoes-f">
+          <button class="btn prim grande"><svg class="i"><use href="#i-pdf"/></svg>Gerar PDF para imprimir</button>
+          <p class="ajuda-pos">Na impressão, escolha <b>tamanho real (100%)</b>, sem "ajustar à página".</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+  <div class="rodape-m"><span style="flex:1;font-size:15px"><b>5</b> etiquetas · 3 itens</span><button class="btn prim"><svg class="i"><use href="#i-pdf"/></svg>Gerar PDF</button></div>
+</section>
+
+<!-- ======================= ZOOM DA ETIQUETA ======================= -->
+<section class="tela t-zoom">
+  <h1>Etiqueta 99 × 38 mm</h1>
+  <p class="sub">Tamanho real ampliado. O QR e o código de barras levam só o código ALM, que é o que o leitor do sistema reconhece.</p>
+  <div class="zoom-grade" id="zoom"></div>
+  <div class="cotas">
+    <div><b>QR Code · 29 mm</b>Lido pela câmera do celular, mesmo com a etiqueta suja ou curva.</div>
+    <div><b>Code 128</b>Para o leitor USB/Bluetooth. Altura de 10 mm, com margem branca dos lados.</div>
+    <div><b>Nome em até 2 linhas</b>Nome maior é cortado com "…"; o código ALM nunca é cortado.</div>
+  </div>
+</section>
+
+<!-- ======================= HISTÓRICO + ESTORNO ======================= -->
+<section class="tela t-hist">
+  <div class="hist-topo">
+    <h1>Movimentações</h1><p class="sub">37 no período · 01/12 a 08/12/2026</p>
+  </div>
+  <div class="tabela">
+    <table>
+      <thead><tr><th>Data e hora</th><th class="col-desk">Tipo</th><th>Item</th><th class="num">Qtd.</th><th class="num">Saldo</th><th class="col-desk">Estação / origem</th><th class="col-desk">OS / NF</th><th>Motivo</th><th class="col-desk">Usuário</th><th></th></tr></thead>
+      <tbody id="linhas"></tbody>
+    </table>
+    <div class="cartoes" id="cartoes"></div>
+  </div>
+
+  <div class="fundo-escuro"></div>
+  <div class="painel" role="dialog" aria-label="Estornar saída">
+    <div class="p-cab"><h2>Estornar saída</h2><button class="fechar" aria-label="Fechar"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="p-corpo">
+      <div class="orig">
+        <div class="topo-o"><img src="../../dados/fotos/ALM000023-1.jpg" alt=""><div><b>SENSOR DE PRESSAO 0-10BAR</b><span class="cod">ALM000023</span></div></div>
+        <dl>
+          <dt>Lançamento</dt><dd>Saída de 1 peça</dd>
+          <dt>Quando</dt><dd>08/12/2026 14:32 · Ana P.</dd>
+          <dt>Destino</dt><dd>ERP-123 · OS-2026-0456</dd>
+          <dt>Motivo</dt><dd>Manutenção corretiva</dd>
+        </dl>
+      </div>
+      <div class="efeito">
+        <span class="num-s">3</span><span class="seta">→</span><span class="num-s">4</span>
+        <p>O saldo atual <b>volta 1 peça</b>. A saída continua no histórico, marcada como estornada.</p>
+      </div>
+      <div class="campo">
+        <label for="mot">Por que estornar? <small>obrigatório</small></label>
+        <textarea id="mot" placeholder="Ex.: lançado no item errado"></textarea>
+        <div class="sugestoes"><button class="chip">Lançado no item errado</button><button class="chip">Quantidade errada</button><button class="chip">Lançado em duplicidade</button><button class="chip">Peça não saiu</button></div>
+      </div>
+      <p class="nota"><svg class="i"><use href="#i-info"/></svg>O estorno não pode ser desfeito. Se a quantidade estava errada, estorne e lance de novo com o valor certo.</p>
+    </div>
+    <div class="p-rod"><button class="btn">Cancelar</button><button class="btn marinho"><svg class="i"><use href="#i-undo"/></svg>Estornar saída</button></div>
+  </div>
+</section>
+</main>
+
+<nav class="barra">
+  <a href="#" class="b-est"><svg class="i"><use href="#i-pac"/></svg>Estoque</a>
+  <a href="#"><span class="c"><svg class="i"><use href="#i-scan"/></svg></span>Ler código</a>
+  <a href="#" class="b-hist"><svg class="i"><use href="#i-mov"/></svg>Movimentações</a>
+  <a href="#" class="b-mais"><svg class="i"><use href="#i-menu"/></svg>Mais</a>
+</nav>
+
+<script>
+const F = "../../dados/fotos/";
+/* QR e barras ilustrativos (o sistema usa bwip-js no PDF). */
+function rnd(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>((h=Math.imul(h^(h>>>15),2246822507),h=Math.imul(h^(h>>>13),3266489909),(h^=h>>>16)>>>0)/4294967296)}
+function qr(seed){const n=25,r=rnd(seed),m=[];for(let y=0;y<n;y++)for(let x=0;x<n;x++){const f=(a,b)=>x>=a&&x<a+7&&y>=b&&y<b+7;let on;
+ const fp=[[0,0],[n-7,0],[0,n-7]].find(([a,b])=>f(a,b));
+ if(fp){const dx=x-fp[0],dy=y-fp[1];on=dx===0||dy===0||dx===6||dy===6||(dx>=2&&dx<=4&&dy>=2&&dy<=4)}
+ else if((x<8&&y<8)||(x>=n-8&&y<8)||(x<8&&y>=n-8))on=false; else on=r()<.5;
+ if(on)m.push(`<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`)}
+ return `<svg class="qr" viewBox="-1 -1 ${n+2} ${n+2}" shape-rendering="crispEdges"><rect x="-1" y="-1" width="${n+2}" height="${n+2}" fill="#fff"/><g fill="#111">${m.join("")}</g></svg>`}
+function barras(seed){const r=rnd(seed);let x=10,s=[];const add=(w,on)=>{if(on)s.push(`<rect x="${x}" y="0" width="${w}" height="40"/>`);x+=w};
+ add(2,1);add(1,0);add(1,1);add(1,0);add(2,1);add(1,0);
+ for(let i=0;i<70;i++)add(1+Math.floor(r()*3),i%2===0);
+ add(2,1);add(3,0);add(3,1);add(1,0);add(1,1);add(1,0);add(2,1);
+ return `<svg class="barras" viewBox="0 0 ${x+10} 40" preserveAspectRatio="none" shape-rendering="crispEdges"><g fill="#111">${s.join("")}</g></svg>`}
+function etiqueta(cod,nome,mnt){return `<div class="etq${mnt?" mnt":""}">${qr(cod)}<div class="dir"><div class="nome">${nome}</div><div class="codg">${cod}</div>${barras(cod)}<div class="rod"><span>SCGÁS · Telemetria</span>${mnt?'<span class="faixa-mnt">MNT · ORACLE</span>':""}</div></div></div>`}
+
+/* ---- lista de seleção ---- */
+const ITENS=[["ALM000020","PEPERL FUCHS",0,2],["ALM000021","PEPPERL FUCHS",0,0],["ALM000022","RELÉ VAC 220 VOLTS",0,0],["ALM000023","SENSOR DE PRESSAO 0-10BAR",0,2],["ALM000024","SENSOR DE PRESSAO 0-10BAR TDL",0,0],["ALM000025","SENSOR DE PRESSAO 0-40BAR",0,0],["ALM000031","TDL",1,1],["ALM000029","TAMPA TDL",0,0]];
+document.getElementById("lista-sel").innerHTML=ITENS.map(([c,n,m,q])=>`<li class="${q?"marcado":""}"><span class="caixa">${q?'<svg class="i"><use href="#i-check"/></svg>':""}</span><img src="${F}${c}-1.jpg" alt=""><span><b>${n}${m?'<span class="mini-tag">MNT</span>':""}</b><span class="cod">${c}</span></span><span class="copias"><button aria-label="Menos">−</button><span>${q||1}</span><button aria-label="Mais">+</button></span></li>`).join("");
+
+/* ---- folha A4 (margens de folha 99,1 × 38,1 mm, 2 × 7) ---- */
+const SEQ=[["ALM000020","PEPERL FUCHS"],["ALM000020","PEPERL FUCHS"],["ALM000023","SENSOR DE PRESSAO 0-10BAR"],["ALM000023","SENSOR DE PRESSAO 0-10BAR"],["ALM000031","TDL",1]];
+const INICIO=3;let html="";
+for(let i=0;i<14;i++){const col=i%2,lin=Math.floor(i/2);const left=4.65+col*101.6,top=15.15+lin*38.1;
+ const st=`left:calc(${left}*var(--k));top:calc(${top}*var(--k))`;const p=i+1;
+ if(p<INICIO)html+=`<div class="pos pulada" style="${st}"><span class="num">${p}</span>em branco</div>`;
+ else if(p-INICIO<SEQ.length){const [c,n,m]=SEQ[p-INICIO];html+=`<div class="pos${p===INICIO?" inicio":""}" style="${st}">${etiqueta(c,n,m)}</div>`}
+ else html+=`<div class="pos" style="${st}"><span class="num">${p}</span></div>`}
+document.getElementById("folha").innerHTML=html;
+
+/* ---- zoom ---- */
+document.getElementById("zoom").innerHTML=
+ `<figure>${etiqueta("ALM000023","SENSOR DE PRESSAO 0-10BAR")}<figcaption><b>Item de estoque.</b> QR à esquerda, nome, código grande e código de barras.</figcaption></figure>`+
+ `<figure>${etiqueta("ALM000031","TDL",1)}<figcaption><b>Item MNT.</b> Mesma etiqueta com a marca "MNT · ORACLE", para ninguém procurar saldo aqui.</figcaption></figure>`+
+ `<figure>${etiqueta("ALM000012","FONTE DE ALIMENTAÇÃO 13.8V PAINEL AC")}<figcaption><b>Nome longo</b> quebra em 2 linhas.</figcaption></figure>`+
+ `<figure>${etiqueta("ALM000011","FONTE 13.8V PAINEL AC")}<figcaption><b>Nomes parecidos</b> (RN09): o código grande ajuda a separar na prateleira.</figcaption></figure>`;
+
+/* ---- histórico ---- */
+const IC={SAIDA:["i-up","Saída"],ENTRADA:["i-down","Entrada"],INVENTARIO:["i-inv","Inventário"],ESTORNO:["i-undo","Estorno"]};
+const MOV=[
+ ["08/12/2026","14:32","SAIDA","ALM000023","SENSOR DE PRESSAO 0-10BAR","−1","4","3","ERP-123","OS-2026-0456","Manutenção corretiva","Ana P.",0,1],
+ ["08/12/2026","11:05","SAIDA","ALM000008","DPS SINE TAMER ST-PCMF1P2-DIN","−2","6","4","ERP-087","OS-2026-0451","Substituição / troca","Carlos M."],
+ ["08/12/2026","09:18","ENTRADA","ALM000011","FONTE 13.8V PAINEL AC","+5","1","6","Fornecedor exemplo","NF 18.204","Compra / recebimento","Ana P."],
+ ["07/12/2026","16:40","ESTORNO","ALM000020","PEPERL FUCHS","+1","2","3","—","—","Lançado no item errado","Admin",0,0,"Estorno da saída de 07/12 15:52"],
+ ["07/12/2026","15:52","SAIDA","ALM000020","PEPERL FUCHS","−1","3","2","ERP-123","OS-2026-0449","Instalação nova","Carlos M.",1],
+];
+document.getElementById("linhas").innerHTML=MOV.map(([d,h,t,c,n,q,a,p,e,o,m,u,est,sel,obs])=>`<tr class="${est?"estornada":""}${sel?" sel":""}"><td>${d}<br><small class="cod">${h}</small></td><td class="col-desk"><span class="tp"><svg class="i"><use href="#${IC[t][0]}"/></svg>${IC[t][1]}</span></td><td><div class="it"><img src="${F}${c}-1.jpg" alt=""><div><b class="n">${n}</b><span class="cod">${c}</span>${est?'<span class="marca-e">estornada</span>':""}</div></div></td><td class="num q">${q}</td><td class="num sd">${a} → <b>${p}</b></td><td class="col-desk">${e}</td><td class="col-desk">${o}</td><td>${m}${obs?`<span class="obs">${obs}</span>`:""}</td><td class="col-desk">${u}</td><td class="ver"><svg class="i"><use href="#i-chev"/></svg></td></tr>`).join("");
+document.getElementById("cartoes").innerHTML=`<div class="dia">Hoje, 08/12</div><ul>`+MOV.slice(0,3).map(([d,h,t,c,n,q,a,p])=>`<li><img src="${F}${c}-1.jpg" alt=""><span><b>${n}</b><span class="cod">${IC[t][1]} · ${h}</span></span><span class="q">${q}</span></li>`).join("")+`</ul>`;
+
+const t=new URLSearchParams(location.search).get("tela")||"etiquetas";
+document.body.dataset.tela=t;
+document.querySelector(t==="estorno"?".a-hist":".a-cad").classList.add("at");
+document.querySelector(t==="estorno"?".b-hist":".b-mais").classList.add("at");
+</script>
+</body>
+</html>

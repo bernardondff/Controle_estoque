@@ -176,3 +176,14 @@
   .cad-concluido { padding: 16px; }
   .cad-passos > li .btn-ler { width: 100%; }
 }
+
+/* Etapa 8: atalhos para etiquetas */
+.cad-lista-botoes { display: flex; gap: 8px; }
+.cad-link-ficha { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.cad-link-ficha a { display: inline-flex; align-items: center; gap: 6px; }
+.cad-passos > li a.btn-ler { text-decoration: none; }
+@media (min-width: 1024px) {
+  /* Na lista lateral cabe só o ícone; o nome vem no aria-label e no title. */
+  .cad-texto-etiquetas { display: none; }
+  .cad-lista-botoes .btn-ler.sec { width: var(--toque); padding: 0; justify-content: center; }
+}

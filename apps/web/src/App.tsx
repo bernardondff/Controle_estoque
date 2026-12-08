@@ -5,6 +5,7 @@ import { Estoque } from "./telas/Estoque";
 import { Movimentacoes } from "./telas/Movimentacoes";
 import { CatalogoMnt } from "./telas/CatalogoMnt";
 import { Cadastro } from "./telas/Cadastro";
+import { Etiquetas } from "./telas/Etiquetas";
 import { LerCodigo } from "./telas/LerCodigo";
 import { Mais } from "./telas/Mais";
 import { NaoEncontrada } from "./telas/NaoEncontrada";
@@ -41,6 +42,7 @@ function Sistema() {
           <Route path="/itens/:codigo" element={<FichaItem />} />
           <Route path="/movimentacoes" element={<Movimentacoes />} />
           <Route path="/mnt" element={<CatalogoMnt />} />
+          <Route path="/cadastro/etiquetas" element={<Etiquetas />} />
           <Route path="/cadastro/:codigo?" element={<Cadastro />} />
           <Route path="/usuarios" element={<Usuarios />} />
           <Route path="/conta/senha" element={<TrocarSenha />} />

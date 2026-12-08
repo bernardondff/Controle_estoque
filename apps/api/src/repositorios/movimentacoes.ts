@@ -41,9 +41,10 @@ export async function ultimasMovimentacoes(codigo: string, limite: number): Prom
 
 export interface DadosLancamento {
   itemCodigo: string;
-  tipo: "ENTRADA" | "SAIDA" | "INVENTARIO";
+  tipo: "ENTRADA" | "SAIDA" | "INVENTARIO" | "ESTORNO";
   quantidade: number;
   usuarioId: string;
+  estornoDe?: string; // só no ESTORNO: o lançamento original (único: um estorno por lançamento)
   estacao?: string;
   os?: string;
   motivo: string;
@@ -194,5 +195,20 @@ export async function usuariosComMovimentacoes(): Promise<{ id: string; nome: st
     where: { movimentacoes: { some: {} } },
     select: { id: true, nome: true },
     orderBy: { nome: "asc" },
+  });
+}
+
+/* ---------------- Estorno ---------------- */
+
+/** Lançamento original de um estorno, com o que as regras precisam do item. */
+export async function buscarParaEstorno(id: string) {
+  return prisma.movimentacao.findUnique({
+    where: { id },
+    select: {
+      id: true, itemCodigo: true, tipo: true, quantidade: true, saldoAnterior: true, saldoPosterior: true,
+      dataHora: true, estacao: true, os: true,
+      estorno: { select: { id: true } },
+      item: { select: { categoria: true, ativo: true, estoqueMinimo: true } },
+    },
   });
 }

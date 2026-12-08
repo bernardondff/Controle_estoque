@@ -32,9 +32,10 @@ Funciona no **celular, no tablet e no computador**, pelo navegador. Não precisa
 | **Estoque** | Todos os itens com foto, código, saldo e situação (OK, Crítico, Zerado). Filtro "Críticos e zerados". Busca por nome ou código. Vista em cartões ou em tabela. Botão **Exportar saldo** (planilha para o Excel). |
 | **Ficha do item** | Fotos (toque para ampliar), saldo, mínimo, local e as últimas movimentações. Formulário de **Saída**, **Entrada** e **Inventário**. |
 | **Ler código** | Lê o QR Code ou o código de barras da etiqueta pela câmera, por uma foto ou por leitor USB/Bluetooth, e abre a ficha do item na hora. |
-| **Movimentações** | Histórico completo com filtros por período, tipo, item, estação, OS/NF e usuário. Botão **Exportar CSV** com o que está filtrado. |
+| **Movimentações** | Histórico completo com filtros por período, tipo, item, estação, OS/NF e usuário. Botão **Exportar CSV** com o que está filtrado. Tocar numa linha mostra o detalhe; o Administrador pode **estornar** dali. |
 | **Catálogo MNT** | Itens controlados no Oracle (TDL, bateria, controlador de carga) com foto, código ALM e etiqueta MNT, só para identificação. Busca por nome, código ou etiqueta. |
 | **Cadastro** (Administrador) | Novo item com o próximo código ALM; edição de nome, descrição, categoria, mínimo, local e etiqueta MNT; envio de fotos; "fora de uso". Pensado primeiro para o tablet. |
+| **Imprimir etiquetas** (Administrador) | PDF em folha A4 com 14 etiquetas de 99 × 38 mm: QR Code, código de barras, nome e código. Escolhe quantas de cada item e aproveita folha já usada. |
 | **Usuários** (Administrador) | Criar pessoas, mudar o perfil, redefinir a senha e desativar. |
 
 O selo vermelho no topo mostra quantos itens estão críticos ou zerados. O saldo se atualiza sozinho
@@ -48,7 +49,7 @@ Os perfis são cumulativos: cada um pode tudo o que o anterior pode, e mais um p
 | --- | --- | --- |
 | **Consulta** | Técnicos de campo, supervisão | Ver saldo, fotos e histórico; ler códigos; exportar para o Excel |
 | **Operador** | Almoxarifes, técnicos autorizados | Tudo acima + registrar **saída, entrada e inventário** |
-| **Administrador** | Responsável pelo almoxarifado | Tudo acima + **cadastro de itens**, fotos, mínimos e **usuários** (e, na próxima etapa, estornos) |
+| **Administrador** | Responsável pelo almoxarifado | Tudo acima + **cadastro de itens**, fotos, mínimos, **etiquetas**, **estornos** e **usuários** |
 
 A tela esconde os botões que o perfil não pode usar, e o servidor confere de novo a cada pedido.
 
@@ -164,6 +165,29 @@ dd/mm/aaaa HH:mm, no horário de Brasília.
    aparece na lista e nas confirmações. As fotos são reduzidas automaticamente.
 5. Toque em **Cadastrar item**. Depois, use **Registrar inventário** para lançar o saldo inicial.
 
+### Imprimir etiquetas (Administrador)
+
+1. Abra **Cadastro → Etiquetas** (ícone de impressora). Na edição de um item e no fim do cadastro há
+   o atalho **Imprimir etiqueta**, que já chega com o item marcado.
+2. Marque os itens e ajuste quantas etiquetas de cada um. **Só marcados** mostra apenas os escolhidos.
+3. **Folha já usada?** Na prévia da folha, toque na primeira etiqueta livre: as anteriores saem em branco.
+4. Toque em **Gerar PDF**. O PDF abre numa aba nova; imprima em **tamanho real (100%)**, sem
+   "ajustar à página", na folha de etiquetas de 99,1 × 38,1 mm (14 por folha).
+
+O QR Code e o código de barras levam só o código ALM, que é o que a leitura do sistema reconhece.
+Itens MNT saem com a marca **MNT · ORACLE**.
+
+### Estornar um lançamento errado (Administrador)
+
+1. Em **Movimentações**, toque na linha do lançamento e depois em **Estornar…**.
+2. Confira o efeito no saldo (por exemplo, **3 → 4**) e escreva o motivo (há atalhos para os mais comuns).
+3. Toque em **Estornar saída** (ou entrada, ou inventário).
+
+O estorno desfaz a variação que o lançamento causou, aplicada ao **saldo de agora**. O original
+continua no histórico, riscado e marcado como **estornada**. Não dá para estornar duas vezes, nem
+estornar um estorno, nem estornar quando o saldo ficaria negativo (por exemplo, uma entrada cujas
+peças já saíram). Item fora de uso precisa **voltar a usar** antes.
+
 ### Editar um item ou tirar de uso (Administrador)
 
 Na ficha do item, toque em **Editar cadastro** (ou abra **Cadastro** e escolha o item).
@@ -207,6 +231,8 @@ Na ficha do item, toque em **Editar cadastro** (ou abra **Cadastro** e escolha o
 | Esqueci a senha / matrícula bloqueada | Peça ao Administrador: **Usuários → Editar → Redefinir senha**. |
 | O Administrador esqueceu a senha | No computador do sistema, rode `npm run criar-admin` com a mesma matrícula e responda "s" para definir uma nova senha. |
 | A saída foi recusada por saldo | O sistema não deixa o saldo ficar negativo. Conte a prateleira e registre um **Inventário**. |
+| A etiqueta saiu deslocada ou pequena | Imprima em **tamanho real (100%)**, sem "ajustar à página". Se a folha comprada tiver margens diferentes, as medidas ficam em `apps/api/src/regras/etiquetas.ts` (`FOLHA`). |
+| O PDF de etiquetas não abriu | O navegador pode ter bloqueado a aba nova: permita pop-ups para o endereço do sistema e toque em **Gerar PDF** de novo. |
 | O CSV abriu com tudo numa coluna só | Abra pelo Excel com dois cliques no arquivo (não pelo "Importar texto"). O Excel em português separa as colunas pelo `;` automaticamente. |
 | `npm run dev` diz que a porta está em uso | O sistema já está ligado em outro terminal. Feche aquele terminal ou use o que já está aberto. |
 
@@ -214,7 +240,6 @@ Na ficha do item, toque em **Editar cadastro** (ou abra **Cadastro** e escolha o
 
 | Etapa | Conteúdo |
 | --- | --- |
-| 8 | Etiquetas em PDF (QR Code + código de barras) e estorno pelo histórico |
 | 9 | Revisão em celulares e tablets reais e ajustes |
 
 **Pendências que dependem da equipe** (o sistema não inventa esses valores):
@@ -280,6 +305,8 @@ Todos exigem login, exceto `POST /api/auth/entrar`.
 | `POST /api/itens/:codigo/fotos` | Administrador | envia uma foto (campo `foto`; reduzida para ~1200 px e < 300 KB) |
 | `DELETE /api/itens/:codigo/fotos/:id` | Administrador | remove uma foto |
 | `POST /api/itens/:codigo/fotos/:id/principal` | Administrador | define a foto principal |
+| `POST /api/movimentacoes/:id/estorno` | Administrador | estorna um lançamento (corpo: `{ "motivo": "..." }`) |
+| `GET /api/etiquetas.pdf?codigos=ALM000020:2,ALM000023&inicio=3` | Administrador | PDF de etiquetas (`código:cópias`, posição inicial de 1 a 14) |
 | `GET/POST/PATCH /api/usuarios` | Administrador | gerenciar usuários |
 
 ### Banco de dados

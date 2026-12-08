@@ -188,3 +188,11 @@ export async function tornarPrincipal(codigo: string, id: number): Promise<boole
     return true;
   });
 }
+
+/** Dados impressos na etiqueta (inclui itens fora de uso: reimpressão é decisão do Administrador). */
+export async function itensParaEtiqueta(codigos: string[]) {
+  return prisma.item.findMany({
+    where: { codigo: { in: codigos } },
+    select: { codigo: true, nome: true, categoria: true, etiquetaMnt: true },
+  });
+}

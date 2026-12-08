@@ -100,7 +100,12 @@ function ListaCadastro({ estado, selecionado }: { estado: ReturnType<typeof useC
       <div className="cad-lista-topo">
         <div className="cad-lista-titulo">
           <h1 className="tela-titulo">Cadastro</h1>
-          <Link to="/cadastro/novo" className="btn-ler prim"><Plus size={20} aria-hidden /> Novo item</Link>
+          <div className="cad-lista-botoes">
+            <Link to="/cadastro/etiquetas" className="btn-ler sec" aria-label="Imprimir etiquetas" title="Imprimir etiquetas">
+              <Printer size={20} aria-hidden /><span className="cad-texto-etiquetas">Etiquetas</span>
+            </Link>
+            <Link to="/cadastro/novo" className="btn-ler prim"><Plus size={20} aria-hidden /> Novo item</Link>
+          </div>
         </div>
         <label className="campo-busca">
           <Search size={20} aria-hidden />
@@ -376,7 +381,10 @@ function Editor({ ficha, aoSalvar }: { ficha: FichaItem; aoSalvar: () => void })
         )}
       </section>
 
-      <p className="cad-link-ficha"><Link to={`/itens/${codigo}`}>Abrir a ficha deste item</Link></p>
+      <p className="cad-link-ficha">
+        <Link to={`/itens/${codigo}`}>Abrir a ficha deste item</Link>
+        {ativo && <Link to={`/cadastro/etiquetas?itens=${codigo}`}><Printer size={18} aria-hidden /> Imprimir etiqueta</Link>}
+      </p>
 
       <Rodape erroGeral={erros.geral} msg={salvando ? "Salvando…" : alterado ? "Alterações não salvas" : undefined}>
         <button type="button" className="btn-ler sec" disabled={!alterado || salvando}
@@ -652,8 +660,8 @@ function Concluido({ ficha, enviadas, falhas }: { ficha: FichaItem; enviadas: nu
         )}
         <li>
           <span className="n">{est ? 3 : 2}</span>
-          <div>Etiqueta com QR Code<small>disponível na próxima etapa</small></div>
-          <button type="button" className="btn-ler sec" disabled><Printer size={20} aria-hidden /> Imprimir etiqueta</button>
+          <div>Etiqueta com QR Code<small>para colar na peça ou na prateleira</small></div>
+          <Link className="btn-ler sec" to={`/cadastro/etiquetas?itens=${it.codigo}`}><Printer size={20} aria-hidden /> Imprimir etiqueta</Link>
         </li>
       </ol>
 
