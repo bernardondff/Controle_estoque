@@ -41,7 +41,7 @@ function Sistema() {
           <Route path="/itens/:codigo" element={<FichaItem />} />
           <Route path="/movimentacoes" element={<Movimentacoes />} />
           <Route path="/mnt" element={<CatalogoMnt />} />
-          <Route path="/cadastro" element={<Cadastro />} />
+          <Route path="/cadastro/:codigo?" element={<Cadastro />} />
           <Route path="/usuarios" element={<Usuarios />} />
           <Route path="/conta/senha" element={<TrocarSenha />} />
           <Route path="/ler" element={<LerCodigo />} />

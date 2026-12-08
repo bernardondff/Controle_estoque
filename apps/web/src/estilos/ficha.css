@@ -183,3 +183,13 @@ textarea.inp { padding: 10px 12px; resize: vertical; min-height: 64px; }
   .hist-linha1 { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .hist-det { grid-column: 1 / -1; font-size: 14px; color: var(--texto-suave); }
 }
+
+/* Topo da ficha: voltar + "Editar cadastro" (Administrador) */
+.ficha-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -8px 0 4px; }
+.ficha-topo .voltar { margin: 0; }
+.editar-cadastro {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: var(--raio-p);
+  border: 1px solid var(--borda); background: #fff; color: var(--marca-marinho); font-weight: 500; text-decoration: none;
+}
+.editar-cadastro:hover { border-color: #C5CCD6; background: #F7F9FB; }
+@media (pointer: coarse) { .editar-cadastro { min-height: var(--toque); } }

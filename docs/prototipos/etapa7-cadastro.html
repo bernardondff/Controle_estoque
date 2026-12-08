@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Proposta — catálogo MNT e cadastro de itens</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --marca-marinho:#28285C;--marca-azul:#0079BC;--fundo:#F1F3F6;--cartao:#fff;--borda:#E2E6EB;
+  --texto:#1A1D26;--texto-suave:#5B6573;--acao:#0079BC;--ok:#39753A;--zerado:#B44043;--alerta:#DF4B30;--critico:#FF8D03;
+  --raio-p:6px;--raio-m:10px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Fira Sans",system-ui,sans-serif;font-size:16px;line-height:1.45;color:var(--texto);background:var(--fundo)}
+button,input,select,textarea{font:inherit;color:inherit}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.aviso-p{background:#FFF7E6;border-bottom:1px solid #F3D9A6;color:#5A4410;font-size:13px;padding:6px 16px;text-align:center}
+.tela{display:none}
+body[data-tela=mnt] .t-mnt, body[data-tela=cadastro] .t-cad, body[data-tela=novo] .t-cad, body[data-tela=salvo] .t-cad{display:block}
+
+/* Cabeçalho e abas (iguais ao sistema) */
+.cab{background:linear-gradient(90deg,var(--marca-marinho),var(--marca-azul));color:#fff;height:64px;display:flex;align-items:center;padding:0 20px;gap:20px}
+.logo{width:132px;height:36px;border:1.5px dashed rgba(255,255,255,.7);border-radius:4px;display:grid;place-items:center;font-size:13px;flex:none}
+.cab .campo-l{flex:1;max-width:520px;margin:0 auto;height:44px;background:#fff;border-radius:6px;color:#737D8C;display:flex;align-items:center;padding:0 12px;gap:10px}
+.cab .dir{margin-left:auto;display:flex;gap:12px;align-items:center}
+.selo{background:var(--alerta);border-radius:18px;height:36px;padding:0 12px;display:flex;align-items:center;gap:6px;font-weight:600}
+.av{width:36px;height:36px;border-radius:50%;background:#fff;color:var(--marca-marinho);display:grid;place-items:center;font-weight:600;font-size:14px}
+.abas{background:var(--fundo);border-bottom:1px solid var(--borda);display:flex;gap:2px;padding:0 20px}
+.abas a{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:116px;padding:10px 16px 9px;color:var(--texto-suave);text-decoration:none;font-size:14px;font-weight:500;border-bottom:3px solid transparent;border-radius:6px 6px 0 0}
+.abas a.at{background:#fff;color:var(--marca-azul);border-bottom-color:var(--marca-marinho)}
+.abas .dir-a{margin-left:auto}
+.barra{display:none}
+main{max-width:1440px;margin:0 auto;padding:20px 20px 40px}
+h1{font-size:24px;font-weight:600;color:var(--marca-marinho);margin:0}
+.sub{color:var(--texto-suave);margin:4px 0 16px}
+.btn{min-height:44px;border-radius:var(--raio-p);border:1px solid #C2CAD4;background:#fff;color:var(--marca-marinho);padding:0 16px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn.prim{background:var(--acao);border-color:var(--acao);color:#fff;font-weight:600}
+.btn.grande{min-height:52px;font-size:17px}
+.btn:disabled{opacity:.5}
+.busca{display:flex;align-items:center;gap:8px;height:44px;border:1px solid #C2CAD4;border-radius:var(--raio-p);background:#fff;padding:0 12px;color:#737D8C}
+.chip{min-height:40px;border-radius:20px;border:1px solid var(--borda);background:#fff;padding:0 14px;font-size:15px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--marca-marinho);border-color:var(--marca-marinho);color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+
+/* ---------- Catálogo MNT ---------- */
+.mnt-topo{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.mnt-topo .busca{margin-left:auto;width:320px}
+.oracle{display:flex;gap:10px;align-items:flex-start;background:#EEEEF6;border:1px solid #D3D3E6;border-radius:var(--raio-m);padding:12px 14px;margin:0 0 16px;color:#28285C;font-size:15px}
+.oracle svg{margin-top:2px}
+.grade{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--borda);border-radius:var(--raio-m);overflow:hidden;display:flex;flex-direction:column}
+.card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#E9EDF2}
+.card .corpo{padding:12px 14px 14px;display:grid;gap:4px}
+.card h2{margin:0;font-size:16px;font-weight:600;line-height:1.3}
+.cod{font-size:13px;color:var(--texto-suave);letter-spacing:.01em}
+.etq{font-size:15px}
+.etq b{font-variant-numeric:tabular-nums}
+.pend{color:var(--texto-suave);font-style:italic}
+.p-mnt{display:inline-flex;justify-self:start;background:var(--marca-marinho);color:#fff;font-size:13px;font-weight:500;border-radius:12px;padding:1px 10px;margin-top:4px}
+
+/* ---------- Cadastro ---------- */
+.cad{display:grid;grid-template-columns:360px minmax(0,1fr);gap:20px;align-items:start}
+.lista{background:#fff;border:1px solid var(--borda);border-radius:var(--raio-m);overflow:hidden;position:sticky;top:12px}
+.lista-topo{padding:12px;display:grid;gap:10px;border-bottom:1px solid var(--borda)}
+.lista-topo .linha{display:flex;gap:8px;align-items:center}
+.lista-topo .linha h1{font-size:20px;flex:1}
+.lista ul{list-style:none;margin:0;padding:0;max-height:640px;overflow:auto}
+.lista li a{display:grid;grid-template-columns:52px 1fr auto;gap:2px 10px;align-items:center;padding:8px 12px;color:inherit;text-decoration:none;border-bottom:1px solid var(--borda);min-height:60px}
+.lista li a.sel{background:#EAF3FA;box-shadow:inset 3px 0 0 var(--marca-azul)}
+.lista li img{width:52px;height:39px;object-fit:cover;border-radius:4px;grid-row:span 2;background:#E9EDF2}
+.lista li b{font-weight:500;font-size:15px;line-height:1.25}
+.lista li .cod{grid-column:2}
+.mini-tag{font-size:12px;border-radius:10px;padding:0 7px;grid-row:span 2;align-self:center}
+.mini-tag.mnt{background:var(--marca-marinho);color:#fff}
+.mini-tag.off{border:1px solid #C2CAD4;color:var(--texto-suave)}
+.lista li.inativo b{color:var(--texto-suave)}
+
+.form{display:grid;gap:16px}
+.form-topo{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.form-topo h2{margin:0;font-size:22px;color:var(--marca-marinho)}
+.voltar{display:none;color:var(--acao);font-weight:500;text-decoration:none;align-items:center;gap:4px;min-height:44px}
+.cod-grande{font-size:15px;font-weight:600;background:#fff;border:1px solid var(--borda);border-radius:var(--raio-p);padding:4px 10px;letter-spacing:.02em}
+.cod-grande small{font-weight:400;color:var(--texto-suave);margin-left:4px}
+.bloco{background:#fff;border:1px solid var(--borda);border-radius:var(--raio-m);padding:16px}
+.bloco h3{margin:0 0 12px;font-size:17px;font-weight:600}
+.bloco h3 small{font-weight:400;color:var(--texto-suave);font-size:14px;margin-left:6px}
+.campos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.campos .largo{grid-column:1/-1}
+label.c{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500}
+label.c small{font-weight:400;color:var(--texto-suave)}
+.inp{min-height:48px;border:1px solid #C2CAD4;border-radius:var(--raio-p);padding:0 12px;background:#fff;width:100%;font-size:16px}
+textarea.inp{padding:10px 12px;min-height:84px;resize:vertical}
+.seg{display:flex;background:var(--fundo);border-radius:var(--raio-p);padding:4px;gap:4px}
+.seg button{flex:1;min-height:44px;border:0;border-radius:5px;background:transparent;font-weight:500;color:var(--texto-suave)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--marca-marinho);box-shadow:0 1px 2px rgba(26,29,38,.15);font-weight:600}
+.dica{font-size:14px;color:var(--texto-suave);margin:6px 0 0}
+.stepper{display:flex;border:1px solid #C2CAD4;border-radius:var(--raio-p);overflow:hidden;height:48px;width:200px}
+.stepper button{width:56px;border:0;background:#F7F9FB;font-size:22px;color:var(--marca-marinho)}
+.stepper input{flex:1;border:0;text-align:center;font-weight:600;font-size:18px;min-width:0;border-left:1px solid #E2E6EB;border-right:1px solid #E2E6EB}
+.parecidos{background:#FFF4E5;border:1px solid #F5C98A;border-radius:var(--raio-p);padding:10px 12px;margin-top:10px;font-size:15px;color:#5A3A00}
+.parecidos b{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.parecidos ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.parecidos li{display:flex;align-items:center;gap:10px;background:#fff;border-radius:6px;padding:6px 8px;color:var(--texto)}
+.parecidos img{width:44px;height:33px;object-fit:cover;border-radius:4px}
+.parecidos .cod{margin-left:auto}
+
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.foto{position:relative;border-radius:var(--raio-p);overflow:hidden;border:1px solid var(--borda);background:#E9EDF2}
+.foto img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.foto .princ{position:absolute;left:6px;top:6px;background:var(--marca-marinho);color:#fff;font-size:12px;border-radius:10px;padding:1px 8px}
+.foto .acoes{display:flex;border-top:1px solid var(--borda);background:#fff}
+.foto .acoes button{flex:1;min-height:44px;border:0;background:#fff;color:var(--marca-marinho);font-size:14px;display:flex;align-items:center;justify-content:center;gap:4px}
+.foto .acoes button+button{border-left:1px solid var(--borda)}
+.foto .acoes button.rem{color:var(--zerado)}
+.foto.enviando img{opacity:.55}
+.foto .prog{position:absolute;left:8px;right:8px;bottom:52px;height:6px;border-radius:3px;background:rgba(255,255,255,.8);overflow:hidden}
+.foto .prog i{display:block;height:100%;width:60%;background:var(--marca-azul)}
+.add{border:2px dashed #C2CAD4;border-radius:var(--raio-p);display:grid;place-items:center;text-align:center;gap:6px;color:var(--marca-marinho);font-weight:500;min-height:160px;background:#FAFBFC;padding:12px}
+.add small{color:var(--texto-suave);font-weight:400;font-size:13px}
+.situ{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.situ p{margin:0;font-size:15px;color:var(--texto-suave)}
+.btn.perigo{color:var(--zerado);border-color:#E3B5B6}
+.rodape{position:sticky;bottom:0;background:rgba(241,243,246,.96);border-top:1px solid var(--borda);padding:12px 0;display:flex;gap:10px;justify-content:flex-end}
+.rodape .msg{margin-right:auto;align-self:center;color:var(--texto-suave);font-size:14px}
+
+.salvo{background:#fff;border:1px solid var(--borda);border-radius:var(--raio-m);padding:20px}
+.salvo .ok{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+.salvo .ok img{width:96px;height:72px;object-fit:cover;border-radius:6px}
+.salvo .ok h2{margin:0;font-size:20px;color:var(--marca-marinho)}
+.passos{display:grid;gap:10px}
+.passo{display:flex;align-items:center;gap:12px;border:1px solid var(--borda);border-radius:var(--raio-p);padding:12px 14px;min-height:64px}
+.passo .n{width:28px;height:28px;border-radius:50%;background:var(--fundo);display:grid;place-items:center;font-weight:600;color:var(--marca-marinho);flex:none}
+.passo div{flex:1}
+.passo small{display:block;color:var(--texto-suave);font-size:14px}
+.passo.feito .n{background:var(--ok);color:#fff}
+
+/* Estados do protótipo */
+body[data-tela=novo] .ed, body[data-tela=salvo] .ed, body[data-tela=salvo] .form{display:none}
+body[data-tela=cadastro] .nv, body[data-tela=novo] .so-salvo, body[data-tela=cadastro] .so-salvo{display:none}
+body:not([data-tela=salvo]) .salvo{display:none}
+
+/* ---------- Tablet em pé e celular: lista e formulário em telas separadas ---------- */
+@media (max-width:1023px){
+  .cad{grid-template-columns:1fr}
+  body[data-tela=novo] .lista, body[data-tela=salvo] .lista, body[data-tela=cadastro] .lista{display:none}
+  .voltar{display:inline-flex}
+}
+@media (max-width:639px){
+  .aviso-p{font-size:12px}
+  .cab{height:56px;padding:0 12px;gap:10px}
+  .logo{width:104px;height:30px}
+  .cab .campo-l,.abas{display:none}
+  main{padding:14px 12px 96px}
+  h1{font-size:22px}
+  .mnt-topo .busca{width:100%;margin:8px 0 0}
+  .grade{grid-template-columns:1fr 1fr;gap:10px}
+  .card .corpo{padding:10px}
+  .card h2{font-size:14px}
+  .etq{font-size:13px}
+  .campos{grid-template-columns:1fr}
+  .fotos{grid-template-columns:1fr 1fr}
+  .bloco{padding:14px}
+  .rodape{position:fixed;left:0;right:0;bottom:0;background:#fff;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+  .rodape .btn{flex:1}
+  .rodape .msg{display:none}
+  .barra{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;height:64px;background:#fff;border-top:1px solid var(--borda)}
+  .barra a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;color:var(--texto-suave);text-decoration:none;font-weight:500}
+  .barra a.at{color:var(--marca-azul)}
+  .barra .c{width:52px;height:52px;border-radius:50%;background:var(--marca-azul);color:#fff;display:grid;place-items:center;margin-top:-22px}
+  body[data-tela=novo] .barra, body[data-tela=cadastro] .barra{display:none}
+}
+</style>
+</head>
+<body data-tela="cadastro">
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-pac" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/></symbol>
+  <symbol id="i-mov" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 12h8M12 8v8"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-busca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+  <symbol id="i-estrela" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></symbol>
+  <symbol id="i-lixo" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-volta" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 12h16M4 6h16M4 18h16"/></symbol>
+</svg>
+
+<div class="aviso-p">Proposta da etapa 7. Descrições, mínimos e locais aparecem vazios porque ainda não foram definidos pela equipe.</div>
+<header class="cab">
+  <div class="logo">logo SCGÁS</div>
+  <div class="campo-l"><svg class="i"><use href="#i-scan"/></svg>Ler código ou buscar item</div>
+  <div class="dir"><span class="selo"><svg class="i"><use href="#i-alerta"/></svg>28</span><span class="av">AD</span></div>
+</header>
+<nav class="abas">
+  <a href="#"><svg class="i"><use href="#i-pac"/></svg>Estoque</a>
+  <a href="#"><svg class="i"><use href="#i-mov"/></svg>Movimentações</a>
+  <a href="#" class="a-mnt"><svg class="i"><use href="#i-db"/></svg>Catálogo MNT</a>
+  <a href="#" class="dir-a a-cad"><svg class="i"><use href="#i-plus"/></svg>Cadastro</a>
+  <a href="#"><svg class="i"><use href="#i-users"/></svg>Usuários</a>
+</nav>
+
+<main>
+  <!-- ================= Catálogo MNT ================= -->
+  <section class="tela t-mnt">
+    <div class="mnt-topo">
+      <div><h1>Catálogo MNT</h1></div>
+      <div class="busca"><svg class="i"><use href="#i-busca"/></svg>Buscar por nome, código ou etiqueta</div>
+    </div>
+    <p class="oracle"><svg class="i"><use href="#i-db"/></svg><span>Estes itens são controlados no <b>Oracle</b>. Aqui servem só para identificar a peça pela foto, pelo código ALM ou pela etiqueta MNT: não têm saldo nem movimentação.</span></p>
+    <ul class="grade" id="grade-mnt"></ul>
+  </section>
+
+  <!-- ================= Cadastro ================= -->
+  <section class="tela t-cad">
+    <div class="cad">
+      <aside class="lista" aria-label="Itens cadastrados">
+        <div class="lista-topo">
+          <div class="linha"><h1>Cadastro</h1><button class="btn prim">+ Novo item</button></div>
+          <div class="busca"><svg class="i"><use href="#i-busca"/></svg>Buscar nome ou código</div>
+          <div class="chips"><button class="chip" aria-pressed="true">Em uso (31)</button><button class="chip" aria-pressed="false">Fora de uso (0)</button></div>
+        </div>
+        <ul id="lista"></ul>
+      </aside>
+
+      <div>
+        <form class="form" onsubmit="return false">
+          <div class="form-topo">
+            <a href="#" class="voltar"><svg class="i"><use href="#i-volta"/></svg>Itens</a>
+            <h2 class="ed">Editar item</h2><h2 class="nv">Novo item</h2>
+            <span class="cod-grande ed">ALM000023</span>
+            <span class="cod-grande nv">ALM000032<small>próximo código</small></span>
+          </div>
+
+          <div class="bloco">
+            <h3>Identificação</h3>
+            <div class="campos">
+              <label class="c largo">Nome do item
+                <input class="inp ed" value="SENSOR DE PRESSAO 0-10BAR">
+                <input class="inp nv" value="SENSOR PRESSAO 0-10">
+              </label>
+              <div class="largo nv parecidos" role="status">
+                <b><svg class="i"><use href="#i-alerta"/></svg>Já existem itens com nome parecido</b>
+                Nomes parecidos são itens diferentes. Confira se a peça já está cadastrada:
+                <ul>
+                  <li><img src="../../dados/fotos/ALM000023-1.jpg" alt=""> SENSOR DE PRESSAO 0-10BAR <span class="cod">ALM000023</span></li>
+                  <li><img src="../../dados/fotos/ALM000024-1.jpg" alt=""> SENSOR DE PRESSAO 0-10BAR TDL <span class="cod">ALM000024</span></li>
+                </ul>
+              </div>
+              <label class="c largo">Descrição <small>modelo, fabricante, aplicação, faixa</small>
+                <textarea class="inp" placeholder="Ex.: modelo, fabricante, faixa de medição e onde é usado"></textarea>
+              </label>
+              <div class="largo">
+                <label class="c" style="margin-bottom:6px">Categoria</label>
+                <div class="seg" role="group" aria-label="Categoria">
+                  <button type="button" aria-pressed="true">Estoque (EST)</button>
+                  <button type="button" aria-pressed="false">MNT · controlado no Oracle</button>
+                </div>
+                <p class="dica ed">A categoria não muda depois que o item tem movimentações.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bloco">
+            <h3>Estoque</h3>
+            <div class="campos">
+              <label class="c">Estoque mínimo <small>alerta de crítico quando o saldo chegar a este número</small>
+                <div class="stepper"><button type="button">−</button><input value="0" inputmode="numeric"><button type="button">+</button></div>
+              </label>
+              <label class="c">Local <small>prateleira ou posição</small>
+                <input class="inp" placeholder="Ex.: Prateleira A, nível 2">
+              </label>
+            </div>
+          </div>
+
+          <div class="bloco">
+            <h3>Fotos <small>a primeira aparece na lista e nas confirmações</small></h3>
+            <div class="fotos">
+              <div class="foto"><span class="princ">Principal</span><img src="../../dados/fotos/ALM000023-1.jpg" alt="Foto 1"><div class="acoes"><button type="button" class="rem"><svg class="i"><use href="#i-lixo"/></svg>Remover</button></div></div>
+              <div class="foto ed"><img src="../../dados/fotos/ALM000023-2.jpg" alt="Foto 2"><div class="acoes"><button type="button"><svg class="i"><use href="#i-estrela"/></svg>Principal</button><button type="button" class="rem" aria-label="Remover foto"><svg class="i"><use href="#i-lixo"/></svg></button></div></div>
+              <div class="foto nv enviando"><img src="../../dados/fotos/ALM000025-1.jpg" alt="Foto 2"><span class="prog"><i></i></span><div class="acoes"><button type="button" disabled>Enviando…</button></div></div>
+              <button type="button" class="add"><svg class="i" style="width:28px;height:28px"><use href="#i-cam"/></svg>Adicionar fotos<small>câmera do tablet ou galeria · várias de uma vez</small></button>
+            </div>
+          </div>
+
+          <div class="bloco ed">
+            <div class="situ">
+              <div><h3 style="margin:0 0 2px">Em uso</h3><p>Fora de uso, o item some do estoque, mas o histórico continua.</p></div>
+              <button type="button" class="btn perigo">Marcar como fora de uso</button>
+            </div>
+          </div>
+
+          <div class="rodape">
+            <span class="msg ed">Alterações não salvas</span>
+            <button type="button" class="btn">Cancelar</button>
+            <button type="button" class="btn prim ed">Salvar alterações</button>
+            <button type="button" class="btn prim nv">Cadastrar item</button>
+          </div>
+        </form>
+
+        <!-- Depois de cadastrar -->
+        <div class="salvo" role="status">
+          <div class="ok"><img src="../../dados/fotos/ALM000025-1.jpg" alt=""><div><h2>Item cadastrado: ALM000032</h2><span>SENSOR PRESSAO 0-10 · Estoque (EST)</span></div></div>
+          <div class="passos">
+            <div class="passo feito"><span class="n"><svg class="i" style="width:16px;height:16px"><use href="#i-check"/></svg></span><div>Cadastro e fotos<small>2 fotos enviadas</small></div></div>
+            <div class="passo"><span class="n">2</span><div>Inventário inicial<small>conte a prateleira e registre o saldo de partida</small></div><a class="btn prim" href="#">Registrar inventário</a></div>
+            <div class="passo"><span class="n">3</span><div>Etiqueta com QR Code<small>disponível na etapa 8</small></div><button class="btn" disabled>Imprimir etiqueta</button></div>
+          </div>
+          <p style="margin:16px 0 0;display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="#">Cadastrar outro item</a><a class="btn" href="#">Abrir ficha do item</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="barra">
+  <a href="#"><svg class="i"><use href="#i-pac"/></svg>Estoque</a>
+  <a href="#"><span class="c"><svg class="i"><use href="#i-scan"/></svg></span>Ler código</a>
+  <a href="#"><svg class="i"><use href="#i-mov"/></svg>Movimentações</a>
+  <a href="#" class="at"><svg class="i"><use href="#i-menu"/></svg>Mais</a>
+</nav>
+
+<script>
+const F = "../../dados/fotos/";
+const MNT = [
+  ["ALM000005","BATERIA TDL 7,2V"],["ALM000007","CONTROLADOR DE CARGA 2410"],["ALM000031","TDL"],
+];
+document.getElementById("grade-mnt").innerHTML = MNT.map(([c,n]) => `<li class="card"><img src="${F}${c}-1.jpg" alt=""><div class="corpo"><h2>${n}</h2><span class="cod">${c}</span><span class="etq">Etiqueta MNT: <span class="pend">não cadastrada</span></span><span class="p-mnt">MNT · Oracle</span></div></li>`).join("");
+const L = [
+  ["ALM000019","PARAFUSO TAMPA TDL"],["ALM000020","PEPERL FUCHS"],["ALM000021","PEPPERL FUCHS"],["ALM000022","RELÉ VAC 220 VOLTS"],
+  ["ALM000023","SENSOR DE PRESSAO 0-10BAR"],["ALM000024","SENSOR DE PRESSAO 0-10BAR TDL"],["ALM000025","SENSOR DE PRESSAO 0-40BAR"],
+  ["ALM000026","SENSOR DE PRESSÃO 0-35BAR"],["ALM000027","Sensor diferencial de filtro -1 a 1 kgf"],["ALM000028","SENSOR MAGNÉTICO SHUT OFF"],
+  ["ALM000029","TAMPA TDL"],["ALM000030","TAMPAO INOX BUJAO 1/2 POL"],["ALM000031","TDL","mnt"],
+];
+document.getElementById("lista").innerHTML = L.map(([c,n,t]) => `<li><a href="#" class="${c==="ALM000023"?"sel":""}"><img src="${F}${c}-1.jpg" alt=""><b>${n}</b>${t?'<span class="mini-tag mnt">MNT</span>':"<span></span>"}<span class="cod">${c}</span></a></li>`).join("");
+const t = new URLSearchParams(location.search).get("tela") || "cadastro";
+document.body.dataset.tela = t;
+document.querySelector(t==="mnt" ? ".a-mnt" : ".a-cad").classList.add("at");
+if (t==="mnt") document.querySelector(".barra a.at")?.classList.add("at");
+</script>
+</body>
+</html>

@@ -51,3 +51,19 @@ export interface PaginaHistorico {
   pagina: number;
   porPagina: number;
 }
+
+export interface ItemCadastro {
+  codigo: string;
+  nome: string;
+  categoria: "EST" | "MNT";
+  etiquetaMnt: string | null;
+  ativo: boolean;
+  foto: string | null;
+  temMovimentacoes: boolean;
+}
+
+export interface FotoCadastro {
+  id: number;
+  url: string;
+  ordem: number;
+}

@@ -27,6 +27,8 @@ interface RespostaMovimentacao {
 
 interface Props {
   item: { codigo: string; nome: string; saldo: number; estoqueMinimo: number; foto: string | null };
+  /** Aba aberta ao entrar (ex.: Inventário, vindo de "Registrar inventário" no cadastro). */
+  tipoInicial?: TipoMov;
 }
 
 /*
@@ -34,9 +36,9 @@ interface Props {
  * O back-end valida tudo de novo (RN01–RN10); aqui a validação só poupa uma ida ao servidor.
  * No celular, o rodapé com miniatura + nome + código + botão fica fixo no lugar da barra de navegação.
  */
-export function FormMovimentacao({ item }: Props) {
+export function FormMovimentacao({ item, tipoInicial = "SAIDA" }: Props) {
   const avisar = useAvisar();
-  const [tipo, setTipo] = useState<TipoMov>("SAIDA");
+  const [tipo, setTipo] = useState<TipoMov>(tipoInicial);
   const [quantidade, setQuantidade] = useState(1);
   const [estacao, setEstacao] = useState("");
   const [os, setOs] = useState("");

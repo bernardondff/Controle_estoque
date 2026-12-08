@@ -28,3 +28,27 @@ export async function api<T>(caminho: string, init: RequestInit = {}): Promise<T
   }
   return corpo as T;
 }
+
+/**
+ * Envia um arquivo (multipart, campo "foto") informando o progresso de 0 a 1.
+ * Usa XMLHttpRequest porque o fetch não informa o progresso do envio.
+ */
+export function enviarArquivo<T>(caminho: string, arquivo: Blob, aoProgresso?: (fracao: number) => void): Promise<T> {
+  return new Promise((resolver, rejeitar) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `/api${caminho}`);
+    xhr.withCredentials = true;
+    xhr.responseType = "json";
+    xhr.upload.onprogress = (e) => e.lengthComputable && aoProgresso?.(e.loaded / e.total);
+    xhr.onerror = () => rejeitar(new ErroApi(0, "Sem conexão com o servidor. Verifique a rede e tente de novo."));
+    xhr.onload = () => {
+      const corpo = xhr.response as { erro?: string; codigo?: string } | null;
+      if (xhr.status >= 200 && xhr.status < 300) return resolver(corpo as T);
+      if (corpo?.codigo === "SEM_SESSAO" || corpo?.codigo === "TROCAR_SENHA") window.dispatchEvent(new Event(EVENTO_SESSAO));
+      rejeitar(new ErroApi(xhr.status, corpo?.erro ?? `Erro ${xhr.status} ao enviar a foto.`, corpo));
+    };
+    const form = new FormData();
+    form.append("foto", arquivo, arquivo instanceof File ? arquivo.name : "foto.jpg");
+    xhr.send(form);
+  });
+}

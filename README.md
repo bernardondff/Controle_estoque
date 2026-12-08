@@ -33,6 +33,8 @@ Funciona no **celular, no tablet e no computador**, pelo navegador. Não precisa
 | **Ficha do item** | Fotos (toque para ampliar), saldo, mínimo, local e as últimas movimentações. Formulário de **Saída**, **Entrada** e **Inventário**. |
 | **Ler código** | Lê o QR Code ou o código de barras da etiqueta pela câmera, por uma foto ou por leitor USB/Bluetooth, e abre a ficha do item na hora. |
 | **Movimentações** | Histórico completo com filtros por período, tipo, item, estação, OS/NF e usuário. Botão **Exportar CSV** com o que está filtrado. |
+| **Catálogo MNT** | Itens controlados no Oracle (TDL, bateria, controlador de carga) com foto, código ALM e etiqueta MNT, só para identificação. Busca por nome, código ou etiqueta. |
+| **Cadastro** (Administrador) | Novo item com o próximo código ALM; edição de nome, descrição, categoria, mínimo, local e etiqueta MNT; envio de fotos; "fora de uso". Pensado primeiro para o tablet. |
 | **Usuários** (Administrador) | Criar pessoas, mudar o perfil, redefinir a senha e desativar. |
 
 O selo vermelho no topo mostra quantos itens estão críticos ou zerados. O saldo se atualiza sozinho
@@ -46,7 +48,7 @@ Os perfis são cumulativos: cada um pode tudo o que o anterior pode, e mais um p
 | --- | --- | --- |
 | **Consulta** | Técnicos de campo, supervisão | Ver saldo, fotos e histórico; ler códigos; exportar para o Excel |
 | **Operador** | Almoxarifes, técnicos autorizados | Tudo acima + registrar **saída, entrada e inventário** |
-| **Administrador** | Responsável pelo almoxarifado | Tudo acima + gerenciar **usuários** (e, nas próximas etapas, cadastro de itens, fotos, mínimos e estornos) |
+| **Administrador** | Responsável pelo almoxarifado | Tudo acima + **cadastro de itens**, fotos, mínimos e **usuários** (e, na próxima etapa, estornos) |
 
 A tela esconde os botões que o perfil não pode usar, e o servidor confere de novo a cada pedido.
 
@@ -152,6 +154,26 @@ filtros, então dá para salvar ou mandar o link de uma consulta. Na ficha do it
 O arquivo abre direto no Excel com dois cliques, com os acentos certos. As datas vêm no formato
 dd/mm/aaaa HH:mm, no horário de Brasília.
 
+### Cadastrar um item novo (Administrador)
+
+1. Abra **Cadastro → Novo item**. O sistema já mostra o próximo código ALM (ele nunca é reutilizado).
+2. Digite o nome como está na peça. Se já existir um item com nome parecido, o sistema mostra a
+   foto e o código dele, para você conferir se não é o mesmo.
+3. Escolha a categoria: **Estoque (EST)**, com mínimo e local, ou **MNT**, com o nº da etiqueta do Oracle.
+4. Adicione as fotos (câmera ou galeria, várias de uma vez, até 8). A primeira é a **principal**:
+   aparece na lista e nas confirmações. As fotos são reduzidas automaticamente.
+5. Toque em **Cadastrar item**. Depois, use **Registrar inventário** para lançar o saldo inicial.
+
+### Editar um item ou tirar de uso (Administrador)
+
+Na ficha do item, toque em **Editar cadastro** (ou abra **Cadastro** e escolha o item).
+
+- Fotos enviadas, removidas ou trocadas de principal são **salvas na hora**; o resto do formulário
+  só vale depois de **Salvar alterações**.
+- A **categoria** só pode mudar enquanto o item não tem movimentações.
+- **Marcar como fora de uso** tira o item do estoque e bloqueia novas movimentações, sem apagar o
+  histórico. Se ainda houver saldo, o sistema mostra quanto antes de confirmar. Dá para **Voltar a usar** depois.
+
 ## 6. Regras que o sistema garante
 
 - **Saldo nunca fica negativo.** Uma saída maior do que o saldo é recusada, e o sistema mostra quanto
@@ -192,7 +214,6 @@ dd/mm/aaaa HH:mm, no horário de Brasília.
 
 | Etapa | Conteúdo |
 | --- | --- |
-| 7 | Catálogo MNT; cadastro e edição de itens e envio de fotos pelo Administrador (pensado primeiro para o tablet) |
 | 8 | Etiquetas em PDF (QR Code + código de barras) e estorno pelo histórico |
 | 9 | Revisão em celulares e tablets reais e ajustes |
 
@@ -217,7 +238,7 @@ dd/mm/aaaa HH:mm, no horário de Brasília.
 | `npm test` | Roda os testes da API (regras e integração, num banco temporário: não mexe nos dados reais) |
 | `npm run typecheck` | Confere os tipos do TypeScript na API e no front |
 | `npm run db:preparar` | Cria/atualiza o banco e importa itens e fotos |
-| `npm run db:seed -w apps/api` | Reimporta itens e fotos (não apaga movimentações) |
+| `npm run db:seed -w apps/api` | Importa de `/dados` só os itens e fotos que ainda não existem no banco (não altera itens já cadastrados nem movimentações) |
 | `npm run criar-admin` | Cria um Administrador ou promove uma matrícula existente |
 
 ### Como o projeto está organizado
@@ -252,6 +273,13 @@ Todos exigem login, exceto `POST /api/auth/entrar`.
 | `GET /api/movimentacoes` | Consulta | histórico com filtros `item, de, ate, tipo, estacao, os, usuario, pagina, porPagina` |
 | `GET /api/exportar/movimentacoes.csv` | Consulta | CSV com os mesmos filtros |
 | `GET /api/exportar/saldo.csv` | Consulta | CSV do saldo atual |
+| `GET /api/cadastro/itens` | Administrador | lista do cadastro, inclusive itens fora de uso |
+| `GET /api/cadastro/proximo-codigo` | Administrador | próximo código ALM |
+| `GET /api/cadastro/parecidos?nome=` | Administrador | itens com nome parecido (RN09) |
+| `POST /api/itens` · `PATCH /api/itens/:codigo` | Administrador | cria ou edita um item |
+| `POST /api/itens/:codigo/fotos` | Administrador | envia uma foto (campo `foto`; reduzida para ~1200 px e < 300 KB) |
+| `DELETE /api/itens/:codigo/fotos/:id` | Administrador | remove uma foto |
+| `POST /api/itens/:codigo/fotos/:id/principal` | Administrador | define a foto principal |
 | `GET/POST/PATCH /api/usuarios` | Administrador | gerenciar usuários |
 
 ### Banco de dados

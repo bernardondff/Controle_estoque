@@ -1,6 +1,7 @@
 /*
  * Seed: importa /dados/itens.json e /dados/fotos/ (CLAUDE.md §11).
- * - Idempotente: pode rodar de novo sem duplicar.
+ * - Só cria o que falta: itens que já existem não são tocados (nome, fotos e cadastro editados
+ *   pelo Administrador ficam como estão). Pode rodar de novo sem duplicar.
  * - Não cria movimentações: o saldo inicial vem do inventário inicial.
  * - Não inventa descrição, mínimo nem local (pendências de cadastro).
  * - Não cria usuários: o primeiro administrador vem de "npm run criar-admin".
@@ -26,15 +27,13 @@ async function main() {
   await fs.mkdir(PASTA_FOTOS_ITENS, { recursive: true });
 
   let fotos = 0;
+  let novos = 0;
   for (const it of itens) {
     if (!/^ALM\d{6}$/.test(it.codigo)) throw new Error(`Código inválido no seed: ${it.codigo}`);
-    await prisma.item.upsert({
-      where: { codigo: it.codigo },
-      create: { codigo: it.codigo, numero: it.numero, nome: it.nome, categoria: it.categoria },
-      update: { nome: it.nome, categoria: it.categoria },
-    });
+    if (await prisma.item.findUnique({ where: { codigo: it.codigo }, select: { codigo: true } })) continue;
+    await prisma.item.create({ data: { codigo: it.codigo, numero: it.numero, nome: it.nome, categoria: it.categoria } });
+    novos++;
 
-    await prisma.fotoItem.deleteMany({ where: { itemCodigo: it.codigo } });
     for (const f of it.fotos) {
       await fs.copyFile(path.join(PASTA_DADOS, "fotos", f.arquivo), path.join(PASTA_FOTOS_ITENS, f.arquivo));
       await prisma.fotoItem.create({
@@ -45,7 +44,7 @@ async function main() {
   }
 
   const porCategoria = itens.reduce<Record<string, number>>((a, i) => ((a[i.categoria] = (a[i.categoria] ?? 0) + 1), a), {});
-  console.log(`Seed concluído: ${itens.length} itens (${JSON.stringify(porCategoria)}), ${fotos} fotos. Usuários: crie o administrador com "npm run criar-admin".`);
+  console.log(`Seed concluído: ${novos} itens novos de ${itens.length} no arquivo (${JSON.stringify(porCategoria)}), ${fotos} fotos. Usuários: crie o administrador com "npm run criar-admin".`);
 }
 
 main()

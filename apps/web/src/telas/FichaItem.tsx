@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import { Link, useNavigate, useParams } from "react-router";
-import { ArrowLeft, ArchiveX, Database, History, PackageSearch, RefreshCw } from "lucide-react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router";
+import { ArrowLeft, ArchiveX, Database, History, PackageSearch, Pencil, RefreshCw } from "lucide-react";
 import { useConsulta } from "../hooks/useConsulta";
 import { useSessao } from "../sessao";
 import { useOcultarBarraInferior } from "../barraInferior";
@@ -14,6 +14,8 @@ import type { FichaItem as Ficha } from "../tipos";
 export function FichaItem() {
   const { codigo = "" } = useParams();
   const { pode } = useSessao();
+  const [params] = useSearchParams();
+  const abrirInventario = params.get("acao") === "inventario";
   const consulta = useConsulta<Ficha>(`/itens/${encodeURIComponent(codigo)}`);
   const { erro, status, carregando, recarregar } = consulta;
   // RN09: nunca mostrar, nem por um instante, a ficha de outro item ao trocar de código.
@@ -53,7 +55,14 @@ export function FichaItem() {
   const it = dados.item;
   return (
     <div className="tela-ficha">
-      <Voltar mnt={ehMnt} />
+      <div className="ficha-topo">
+        <Voltar mnt={ehMnt} />
+        {pode("ADMIN") && (
+          <Link to={`/cadastro/${it.codigo}`} className="editar-cadastro">
+            <Pencil size={18} aria-hidden /> Editar cadastro
+          </Link>
+        )}
+      </div>
       {erro && <p className="aviso-atualizacao" role="status">Sem atualização: {erro}</p>}
 
       <div className="ficha">
@@ -96,6 +105,7 @@ export function FichaItem() {
           {podeMovimentar && (
             <FormMovimentacao
               item={{ codigo: it.codigo, nome: it.nome, saldo: it.saldo ?? 0, estoqueMinimo: it.estoqueMinimo, foto: it.fotos[0]?.url ?? null }}
+              tipoInicial={abrirInventario ? "INVENTARIO" : "SAIDA"}
             />
           )}
         </div>
