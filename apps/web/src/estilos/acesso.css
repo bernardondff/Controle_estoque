@@ -1,0 +1,52 @@
+/* ---------- Telas de acesso (login, criar senha) ---------- */
+.acesso { min-height: 100vh; min-height: 100dvh; background: var(--fundo); }
+.acesso-faixa { height: 200px; background: linear-gradient(90deg, var(--marca-marinho), var(--marca-azul)); }
+.acesso-cx { max-width: 400px; margin: -136px auto 0; padding: 0 16px 32px; }
+.acesso-marca { display: flex; align-items: center; gap: 14px; color: #fff; margin-bottom: 20px; }
+.acesso-marca .produto { display: block; }
+.acesso-cartao {
+  background: var(--cartao); border: 1px solid var(--borda); border-radius: var(--raio-m);
+  padding: 22px 20px; box-shadow: 0 8px 24px rgba(26, 29, 38, .08); display: flex; flex-direction: column; gap: 14px;
+}
+.acesso-cartao h1 { font-size: 22px; margin: 0; color: var(--marca-marinho); font-weight: 600; }
+.acesso-sub { margin: -10px 0 4px; color: var(--texto-suave); font-size: 15px; }
+.acesso-ajuda { margin: 2px 0 0; font-size: 14px; color: var(--texto-suave); text-align: center; }
+.acesso-ajuda .link { font-size: 14px; }
+.acesso-erro {
+  display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 10px 12px; border-radius: var(--raio-p);
+  background: #FBEAE7; color: #7A2414; font-size: 15px;
+}
+.acesso-erro svg { flex: none; margin-top: 1px; }
+.acesso-carregando { min-height: 300px; }
+.acesso-cartao .confirmar, .form-senha .confirmar { width: 100%; }
+
+.marcar { display: flex; align-items: center; gap: 10px; min-height: var(--toque); font-size: 15px; cursor: pointer; margin: -6px 0 -4px; }
+.marcar input { width: 20px; height: 20px; accent-color: var(--marca-azul); margin: 0; }
+
+.campo-senha { position: relative; }
+.campo-senha .inp { padding-right: 52px; }
+.campo-senha button {
+  position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border: 0;
+  background: transparent; color: var(--texto-suave); display: grid; place-items: center; cursor: pointer; border-radius: var(--raio-p);
+}
+.campo-senha button:hover { color: var(--texto); }
+
+.form-senha { display: flex; flex-direction: column; gap: 14px; }
+.regras-senha { list-style: none; margin: -4px 0 0; padding: 0; display: grid; gap: 2px; font-size: 14px; color: var(--texto-suave); }
+.regras-senha li { display: flex; align-items: center; gap: 6px; }
+.regras-senha li.ok { color: var(--ok); }
+
+/* Trocar senha (dentro do sistema) */
+.tela-estreita { max-width: 440px; }
+.cartao-simples { background: var(--cartao); border: 1px solid var(--borda); border-radius: var(--raio-m); padding: 18px 16px; }
+
+/* Menu do usuário e "Mais" */
+.menu-titulo small { display: block; font-size: 13px; font-weight: 400; color: var(--texto-suave); }
+.menu-titulo { color: var(--texto); font-weight: 500; font-size: 15px; padding-bottom: 8px; border-bottom: 1px solid var(--borda); margin-bottom: 4px; }
+.mais-sub { font-size: 17px; font-weight: 600; margin: 24px 0 8px; color: var(--texto); }
+.mais-sub small { display: block; font-weight: 400; font-size: 14px; color: var(--texto-suave); }
+
+@media (max-width: 639px) {
+  .acesso-faixa { height: 170px; }
+  .acesso-cx { margin-top: -122px; }
+}

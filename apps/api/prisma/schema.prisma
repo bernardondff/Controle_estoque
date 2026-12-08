@@ -93,11 +93,33 @@ model Estacao {
 }
 
 model Usuario {
-  id            String         @id
-  nome          String
-  email         String         @unique
-  perfil        Perfil
-  movimentacoes Movimentacao[]
+  id               String         @id @default(uuid())
+  nome             String
+  matricula        String         @unique // guardada em maiúsculas, sem espaços
+  perfil           Perfil
+  senhaHash        String         @map("senha_hash") // scrypt; nunca a senha
+  senhaProvisoria  Boolean        @default(true) @map("senha_provisoria") // obriga a criar a própria senha
+  ativo            Boolean        @default(true) // desativar em vez de apagar (movimentações guardam o id)
+  tentativasFalhas Int            @default(0) @map("tentativas_falhas")
+  bloqueadoAte     DateTime?      @map("bloqueado_ate")
+  ultimoAcesso     DateTime?      @map("ultimo_acesso")
+  criadoEm         DateTime       @default(now()) @map("criado_em")
+  atualizadoEm     DateTime       @updatedAt @map("atualizado_em")
+  movimentacoes    Movimentacao[]
+  sessoes          Sessao[]
 
   @@map("usuarios")
+}
+
+// Sessão de login. O cookie guarda um token aleatório; aqui fica só o SHA-256 dele.
+model Sessao {
+  id          String   @id // sha256 do token
+  usuarioId   String   @map("usuario_id")
+  usuario     Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  persistente Boolean // "manter conectado neste aparelho"
+  criadaEm    DateTime @default(now()) @map("criada_em")
+  expiraEm    DateTime @map("expira_em")
+
+  @@index([usuarioId])
+  @@map("sessoes")
 }

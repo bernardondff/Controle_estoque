@@ -3,12 +3,12 @@
  * - Idempotente: pode rodar de novo sem duplicar.
  * - Não cria movimentações: o saldo inicial vem do inventário inicial.
  * - Não inventa descrição, mínimo nem local (pendências de cadastro).
+ * - Não cria usuários: o primeiro administrador vem de "npm run criar-admin".
  */
 import fs from "node:fs/promises";
 import path from "node:path";
 import { prisma } from "../src/repositorios/prisma.js";
 import { PASTA_UPLOADS, RAIZ_PROJETO } from "../src/config.js";
-import { USUARIOS_TESTE } from "../src/auth/usuarios-teste.js";
 
 interface ItemSeed {
   codigo: string;
@@ -24,10 +24,6 @@ const PASTA_FOTOS_ITENS = path.join(PASTA_UPLOADS, "itens");
 async function main() {
   const itens: ItemSeed[] = JSON.parse(await fs.readFile(path.join(PASTA_DADOS, "itens.json"), "utf8"));
   await fs.mkdir(PASTA_FOTOS_ITENS, { recursive: true });
-
-  for (const u of USUARIOS_TESTE) {
-    await prisma.usuario.upsert({ where: { id: u.id }, create: u, update: u });
-  }
 
   let fotos = 0;
   for (const it of itens) {
@@ -49,7 +45,7 @@ async function main() {
   }
 
   const porCategoria = itens.reduce<Record<string, number>>((a, i) => ((a[i.categoria] = (a[i.categoria] ?? 0) + 1), a), {});
-  console.log(`Seed concluído: ${itens.length} itens (${JSON.stringify(porCategoria)}), ${fotos} fotos, ${USUARIOS_TESTE.length} usuários.`);
+  console.log(`Seed concluído: ${itens.length} itens (${JSON.stringify(porCategoria)}), ${fotos} fotos. Usuários: crie o administrador com "npm run criar-admin".`);
 }
 
 main()

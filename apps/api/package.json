@@ -11,7 +11,8 @@
     "db:gerar": "prisma generate",
     "db:seed": "prisma db seed",
     "test": "vitest run",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "criar-admin": "tsx scripts/criar-admin.ts"
   },
   "dependencies": {
     "@prisma/adapter-libsql": "^7.10.1",

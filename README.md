@@ -9,6 +9,7 @@ Requer Node.js 22+.
 ```sh
 npm install            # instala tudo e gera o client do Prisma
 npm run db:preparar    # cria o banco SQLite e importa os 31 itens e 61 fotos de /dados
+npm run criar-admin    # cria o primeiro Administrador (pergunta nome, matrícula e senha)
 npm run dev            # API em :3333 e front em https://localhost:5173
 ```
 
@@ -18,7 +19,18 @@ O servidor de teste usa HTTPS com certificado provisório (autoassinado), porque
 libera a câmera ao vivo em conexão segura. Na primeira visita o navegador mostra um aviso de
 conexão não segura: toque em "Avançado" › "Continuar". Em produção, o certificado será o da empresa.
 
-Usuários de teste: o seletor no canto superior direito troca entre Consulta, Operador e Administrador.
+## Acesso
+
+Cada pessoa entra com **matrícula e senha**. Não existe usuário nem senha padrão:
+
+1. `npm run criar-admin` cria o primeiro Administrador (a senha não aparece no terminal).
+2. Esse Administrador entra no sistema e, em **Usuários**, cria as outras pessoas com o perfil
+   Consulta, Operador ou Administrador. O sistema mostra uma senha provisória uma única vez.
+3. No primeiro acesso, a pessoa cria a própria senha (mínimo de 8 caracteres, diferente da matrícula).
+
+Regras: 5 senhas erradas seguidas bloqueiam a matrícula por 15 minutos (o Administrador pode
+desbloquear redefinindo a senha). "Manter conectado neste aparelho" vale 30 dias; sem marcar, a
+sessão termina ao fechar o navegador. Usuários nunca são apagados, só desativados.
 
 ## Outros comandos
 

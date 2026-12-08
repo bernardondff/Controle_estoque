@@ -9,14 +9,31 @@ import { LerCodigo } from "./telas/LerCodigo";
 import { Mais } from "./telas/Mais";
 import { NaoEncontrada } from "./telas/NaoEncontrada";
 import { FichaItem } from "./telas/FichaItem";
+import { Usuarios } from "./telas/Usuarios";
+import { TrocarSenha } from "./telas/TrocarSenha";
+import { Carregando, CriarSenha, Entrar, FalhaConexao } from "./telas/Acesso";
 import { useSessao } from "./sessao";
 
 export function App() {
-  const { erro } = useSessao();
+  const { estado } = useSessao();
+  switch (estado.tipo) {
+    case "carregando":
+      return <Carregando />;
+    case "erro":
+      return <FalhaConexao mensagem={estado.mensagem} />;
+    case "sem-sessao":
+      return <Entrar aviso={estado.aviso} />;
+    case "trocar-senha":
+      return <CriarSenha usuario={estado.usuario} />;
+    case "logado":
+      return <Sistema />;
+  }
+}
+
+function Sistema() {
   return (
     <>
       <Cabecalho />
-      {erro && <div className="faixa-erro" role="alert">{erro}</div>}
       <AbasDesktop />
       <main id="conteudo">
         <Routes>
@@ -25,6 +42,8 @@ export function App() {
           <Route path="/movimentacoes" element={<Movimentacoes />} />
           <Route path="/mnt" element={<CatalogoMnt />} />
           <Route path="/cadastro" element={<Cadastro />} />
+          <Route path="/usuarios" element={<Usuarios />} />
+          <Route path="/conta/senha" element={<TrocarSenha />} />
           <Route path="/ler" element={<LerCodigo />} />
           <Route path="/mais" element={<Mais />} />
           <Route path="*" element={<NaoEncontrada />} />

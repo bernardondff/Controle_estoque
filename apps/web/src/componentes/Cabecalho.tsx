@@ -3,7 +3,7 @@ import { Logo } from "./Logo";
 import { CampoLeitor } from "./CampoLeitor";
 import { Relogio } from "./Relogio";
 import { SeloAlertas } from "./SeloAlertas";
-import { SeletorUsuario } from "./SeletorUsuario";
+import { MenuUsuario } from "./MenuUsuario";
 import { useContagemAlertas } from "../hooks/useContagemAlertas";
 
 export function Cabecalho() {
@@ -21,7 +21,7 @@ export function Cabecalho() {
         <div className="cab-dir">
           <Relogio />
           <SeloAlertas quantidade={alertas} />
-          <SeletorUsuario />
+          <MenuUsuario />
         </div>
       </div>
     </header>

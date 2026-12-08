@@ -10,6 +10,8 @@ import "./estilos/estoque.css";
 import "./estilos/ficha.css";
 import "./estilos/ler.css";
 import "./estilos/avisos.css";
+import "./estilos/acesso.css";
+import "./estilos/usuarios.css";
 import { SessaoProvider } from "./sessao";
 import { BarraInferiorProvider } from "./barraInferior";
 import { AvisosProvider } from "./avisos";

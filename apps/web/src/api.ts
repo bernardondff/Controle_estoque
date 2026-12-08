@@ -1,20 +1,7 @@
-// Cliente HTTP da API. No esboço envia o usuário de teste escolhido no seletor;
-// com SSO, trocar `cabecalhosAuth()` pelo token Bearer.
+// Cliente HTTP da API. A sessão vai no cookie httpOnly (o JavaScript não lê o token).
+// Se a sessão terminar (401) ou a senha provisória precisar ser trocada, avisa a SessaoProvider.
 
-const CHAVE_USUARIO_DEV = "almox.usuarioDev";
-
-export function usuarioDevSalvo(): string | null {
-  return localStorage.getItem(CHAVE_USUARIO_DEV);
-}
-
-export function salvarUsuarioDev(id: string) {
-  localStorage.setItem(CHAVE_USUARIO_DEV, id);
-}
-
-function cabecalhosAuth(): Record<string, string> {
-  const id = usuarioDevSalvo();
-  return id ? { "X-Usuario-Dev": id } : {};
-}
+export const EVENTO_SESSAO = "almox:sessao-mudou";
 
 export class ErroApi extends Error {
   constructor(public status: number, mensagem: string, public dados?: unknown) {
@@ -26,14 +13,17 @@ export async function api<T>(caminho: string, init: RequestInit = {}): Promise<T
   let resp: Response;
   try {
     resp = await fetch(`/api${caminho}`, {
+      credentials: "same-origin",
       ...init,
-      headers: { "Content-Type": "application/json", ...cabecalhosAuth(), ...init.headers },
+      headers: { "Content-Type": "application/json", ...init.headers },
     });
   } catch {
     throw new ErroApi(0, "Sem conexão com o servidor. Verifique a rede e tente de novo.");
   }
   const corpo = resp.headers.get("content-type")?.includes("json") ? await resp.json() : undefined;
   if (!resp.ok) {
+    const codigo = corpo?.codigo as string | undefined;
+    if (codigo === "SEM_SESSAO" || codigo === "TROCAR_SENHA") window.dispatchEvent(new Event(EVENTO_SESSAO));
     throw new ErroApi(resp.status, corpo?.erro ?? `Erro ${resp.status} no servidor.`, corpo);
   }
   return corpo as T;

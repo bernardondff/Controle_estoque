@@ -3,13 +3,13 @@ import type { Server } from "node:http";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { app } from "../app.js";
 import { prisma } from "../repositorios/prisma.js";
-import { USUARIOS_TESTE } from "../auth/usuarios-teste.js";
+import { criarUsuariosTeste } from "../../test/usuarios-teste.js";
 
 let servidor: Server;
 let base: string;
 
 beforeAll(async () => {
-  for (const u of USUARIOS_TESTE) await prisma.usuario.upsert({ where: { id: u.id }, create: u, update: {} });
+  await criarUsuariosTeste();
   await prisma.item.createMany({
     data: [
       { codigo: "ALM000201", numero: 201, nome: "SENSOR MOV", categoria: "EST", estoqueMinimo: 2 },
@@ -27,7 +27,7 @@ afterAll(() => new Promise<void>((r) => servidor.close(() => r())));
 function enviar(corpo: unknown, usuario = "u-operador") {
   return fetch(`${base}/movimentacoes`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "X-Usuario-Dev": usuario },
+    headers: { "Content-Type": "application/json", "X-Usuario-Teste": usuario },
     body: JSON.stringify(corpo),
   });
 }
@@ -114,7 +114,7 @@ describe("POST /api/movimentacoes", () => {
 
 describe("GET /api/estacoes", () => {
   it("sugere estações já usadas em saídas, filtrando pela busca", async () => {
-    const r = await fetch(`${base}/estacoes?busca=erp`, { headers: { "X-Usuario-Dev": "u-consulta" } });
+    const r = await fetch(`${base}/estacoes?busca=erp`, { headers: { "X-Usuario-Teste": "u-consulta" } });
     expect(await r.json()).toEqual([{ valor: "ERP-123", detalhe: null }]);
   });
 });

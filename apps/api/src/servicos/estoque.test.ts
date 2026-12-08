@@ -4,7 +4,7 @@ import { listarItensComSaldo } from "./estoque.js";
 import { fichaDoItem } from "./ficha.js";
 
 beforeAll(async () => {
-  await prisma.usuario.create({ data: { id: "u1", nome: "Teste", email: "t@t", perfil: "ADMIN" } });
+  await prisma.usuario.create({ data: { id: "u1", nome: "Teste", matricula: "U1", senhaHash: "!", perfil: "ADMIN" } });
   await prisma.item.createMany({
     data: [
       { codigo: "ALM000001", numero: 1, nome: "SENSOR A", categoria: "EST", estoqueMinimo: 2 },

@@ -2,7 +2,7 @@
 
 Contexto completo do projeto para o Claude Code. Leia este arquivo inteiro antes de escrever código.
 Fonte de verdade do projeto: documento "Projeto — Sistema de Controle de Estoque do Almoxarifado (Telemetria)".
-Última atualização: 07/12/2026.
+Última atualização: 08/12/2026.
 
 ---
 
@@ -40,7 +40,7 @@ Premissas: um almoxarifado; unidade = peça (inteiros); usuários com conta corp
 | --- | --- | --- |
 | Consulta | Técnicos de campo, supervisão | Ver saldo, fotos, histórico; ler QR/código; exportar |
 | Operador | Almoxarife, técnicos autorizados | + registrar entrada, saída e inventário |
-| Administrador | Responsável pelo almoxarifado | + cadastrar/editar itens, fotos, mínimos, categorias; estornar; gerenciar acessos |
+| Administrador | Responsável pelo almoxarifado | + cadastrar/editar itens, fotos, mínimos, categorias; estornar; gerenciar usuários (criar, perfil, senha, desativar) |
 
 O front-end esconde o que o perfil não pode; **o back-end sempre valida de novo**.
 
@@ -141,7 +141,7 @@ Front-end web (SPA responsiva)
   └─ Leitura de código: câmera (foto → decodifica QR/Code 128) ou digitação do leitor
         │ HTTPS + JSON
 Back-end
-  ├─ Autenticação (esboço: usuários de teste; produção: SSO corporativo)
+  ├─ Autenticação (login próprio: matrícula + senha; SSO corporativo só se a TI aprovar)
   ├─ API de regras (RN01–RN10, saldo, alertas)
   └─ Arquivos (fotos, PDF de etiquetas, CSV)
         │
@@ -158,7 +158,7 @@ Oracle (externo): só itens MNT, integração na fase 5
 - **Banco:** SQLite no esboço via Prisma (migrar para PostgreSQL trocando o provider).
 - **Fotos:** pasta `uploads/` no esboço; redimensionar com `sharp`.
 - **Etiquetas PDF:** `pdfkit` + `bwip-js` (QR e Code 128).
-- **Auth no esboço:** 3 usuários de teste (um por perfil) e seletor de usuário em modo dev. Deixar o ponto de troca para SSO (Entra ID/Azure AD) claro.
+- **Auth (decidido em 08/12/2026):** login próprio por **matrícula + senha individual**, com os 3 perfis da seção 3. O Administrador cria, edita, redefine a senha e desativa usuários (nunca apaga: as movimentações guardam o id). Manter o ponto de troca para um SSO (Entra ID/Azure AD) claro, caso a TI o aprove depois.
 
 Estrutura sugerida:
 ```

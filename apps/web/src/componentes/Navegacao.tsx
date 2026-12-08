@@ -1,5 +1,5 @@
 import { NavLink } from "react-router";
-import { ArrowLeftRight, Database, Ellipsis, Package, ScanLine, SquarePlus } from "lucide-react";
+import { ArrowLeftRight, Database, Ellipsis, Package, ScanLine, SquarePlus, Users } from "lucide-react";
 import { useSessao } from "../sessao";
 import { useBarraInferiorOculta } from "../barraInferior";
 
@@ -12,7 +12,10 @@ export function AbasDesktop() {
         <li><NavLink to="/movimentacoes"><ArrowLeftRight className="icone" size={22} aria-hidden />Movimentações</NavLink></li>
         <li><NavLink to="/mnt"><Database className="icone" size={22} aria-hidden />Catálogo MNT</NavLink></li>
         {pode("ADMIN") && (
-          <li className="a-direita"><NavLink to="/cadastro"><SquarePlus className="icone" size={22} aria-hidden />Cadastro</NavLink></li>
+          <>
+            <li className="a-direita"><NavLink to="/cadastro"><SquarePlus className="icone" size={22} aria-hidden />Cadastro</NavLink></li>
+            <li><NavLink to="/usuarios"><Users className="icone" size={22} aria-hidden />Usuários</NavLink></li>
+          </>
         )}
       </ul>
     </nav>

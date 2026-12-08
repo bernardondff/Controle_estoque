@@ -1,45 +1,78 @@
 import type { NextFunction, Request, Response } from "express";
-import { USUARIOS_TESTE, type Perfil, type Usuario } from "./usuarios-teste.js";
+import { buscarPorId, usuarioDaSessao, type Perfil, type UsuarioSessao } from "../repositorios/usuarios.js";
 
 /*
- * PONTO DE TROCA PARA SSO
- * -----------------------
- * No esboço, o front envia o cabeçalho `X-Usuario-Dev` com o id de um usuário
- * de teste (seletor de usuário do modo dev). Sem o cabeçalho, vale o Operador.
+ * Autenticação por matrícula + senha (decisão de 08/12/2026, CLAUDE.md §7).
+ * O login (rotas/auth.ts) grava um cookie httpOnly com um token aleatório; aqui o token
+ * vira o usuário da requisição. Perfil e "ativo" são lidos do banco a cada requisição:
+ * desativar ou trocar o perfil vale na hora.
  *
- * Em produção (Entra ID / Azure AD), substituir `identificar()` pela validação
- * do token Bearer (JWT) e pelo mapeamento grupo → perfil. Nada fora deste
- * arquivo precisa mudar: as rotas só usam `req.usuario` e `exigirPerfil()`.
+ * PONTO DE TROCA PARA SSO: se a TI aprovar Entra ID/Azure AD, substituir `identificar()`
+ * pela validação do token Bearer. As rotas só usam `req.usuario` e `exigirPerfil()`.
  */
+
+export type { Perfil };
+export type Usuario = UsuarioSessao;
 
 declare module "express-serve-static-core" {
   interface Request {
-    usuario?: Usuario;
+    usuario?: UsuarioSessao;
+    tokenSessao?: string;
   }
 }
 
-const MODO_DEV = process.env.NODE_ENV !== "production";
+export const COOKIE_SESSAO = "almox_sessao";
+const EM_TESTE = process.env.NODE_ENV === "test";
 
-function identificar(req: Request): Usuario | undefined {
-  if (!MODO_DEV) return undefined; // produção: validar token do SSO aqui
-  const id = req.header("X-Usuario-Dev") ?? "u-operador";
-  return USUARIOS_TESTE.find((u) => u.id === id);
+// Rotas que funcionam sem login.
+const PUBLICAS = new Set(["/auth/entrar"]);
+// Com senha provisória, só dá para criar a senha nova (ou sair).
+const PERMITIDAS_COM_SENHA_PROVISORIA = new Set(["/me", "/auth/trocar-senha", "/auth/sair"]);
+
+export function lerCookie(req: Request, nome: string): string | undefined {
+  for (const parte of (req.headers.cookie ?? "").split(";")) {
+    const [k, ...v] = parte.trim().split("=");
+    if (k === nome) return decodeURIComponent(v.join("="));
+  }
+  return undefined;
 }
 
-export function autenticar(req: Request, res: Response, next: NextFunction) {
-  const usuario = identificar(req);
-  if (!usuario) {
-    res.status(401).json({ erro: "Usuário não identificado. Entre novamente." });
-    return;
+async function identificar(req: Request): Promise<{ usuario: UsuarioSessao; senhaProvisoria: boolean } | null> {
+  // Só nos testes automáticos: identifica pelo cabeçalho, sem login.
+  if (EM_TESTE && req.header("X-Usuario-Teste")) {
+    const u = await buscarPorId(req.header("X-Usuario-Teste")!);
+    return u?.ativo ? { usuario: { id: u.id, nome: u.nome, matricula: u.matricula, perfil: u.perfil }, senhaProvisoria: u.senhaProvisoria } : null;
   }
-  req.usuario = usuario;
-  next();
+  const token = lerCookie(req, COOKIE_SESSAO);
+  if (!token) return null;
+  req.tokenSessao = token;
+  return usuarioDaSessao(token);
+}
+
+export async function autenticar(req: Request, res: Response, next: NextFunction) {
+  if (PUBLICAS.has(req.path)) return next();
+  try {
+    const sessao = await identificar(req);
+    if (!sessao) {
+      res.status(401).json({ erro: "Sua sessão terminou. Entre de novo.", codigo: "SEM_SESSAO" });
+      return;
+    }
+    if (sessao.senhaProvisoria && !PERMITIDAS_COM_SENHA_PROVISORIA.has(req.path)) {
+      res.status(403).json({ erro: "Crie sua senha antes de continuar.", codigo: "TROCAR_SENHA" });
+      return;
+    }
+    req.usuario = sessao.usuario;
+    (req as Request & { senhaProvisoria?: boolean }).senhaProvisoria = sessao.senhaProvisoria;
+    next();
+  } catch (e) {
+    next(e);
+  }
 }
 
 // Perfis são cumulativos: Consulta < Operador < Administrador.
 const NIVEL: Record<Perfil, number> = { CONSULTA: 1, OPERADOR: 2, ADMIN: 3 };
 
-export function temPerfil(usuario: Usuario, minimo: Perfil): boolean {
+export function temPerfil(usuario: UsuarioSessao, minimo: Perfil): boolean {
   return NIVEL[usuario.perfil] >= NIVEL[minimo];
 }
 
@@ -53,4 +86,4 @@ export function exigirPerfil(minimo: Perfil) {
   };
 }
 
-export const modoDev = MODO_DEV;
+export const senhaProvisoriaDa = (req: Request) => (req as Request & { senhaProvisoria?: boolean }).senhaProvisoria === true;
