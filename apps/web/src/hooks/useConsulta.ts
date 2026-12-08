@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ErroApi } from "../api";
+import { aoMudarEstoque } from "../estoqueMudou";
 
 /*
  * GET com atualização periódica (saldo nos outros aparelhos em ≤ 5 s, CLAUDE.md §10).
@@ -34,12 +35,14 @@ export function useConsulta<T>(caminho: string | null, intervaloMs = 4000) {
   useEffect(() => {
     setCarregando(true);
     void buscar();
-    if (!intervaloMs) return;
+    const pararEscuta = aoMudarEstoque(() => void buscar());
+    if (!intervaloMs) return pararEscuta;
     const t = setInterval(() => document.visibilityState === "visible" && void buscar(), intervaloMs);
     const aoVoltar = () => document.visibilityState === "visible" && void buscar();
     document.addEventListener("visibilitychange", aoVoltar);
     return () => {
       clearInterval(t);
+      pararEscuta();
       document.removeEventListener("visibilitychange", aoVoltar);
     };
   }, [buscar, intervaloMs]);

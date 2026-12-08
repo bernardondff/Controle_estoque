@@ -94,7 +94,9 @@ export function FichaItem() {
           )}
 
           {podeMovimentar && (
-            <FormMovimentacao item={{ codigo: it.codigo, nome: it.nome, saldo: it.saldo ?? 0, foto: it.fotos[0]?.url ?? null }} />
+            <FormMovimentacao
+              item={{ codigo: it.codigo, nome: it.nome, saldo: it.saldo ?? 0, estoqueMinimo: it.estoqueMinimo, foto: it.fotos[0]?.url ?? null }}
+            />
           )}
         </div>
       </div>

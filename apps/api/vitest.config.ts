@@ -9,6 +9,7 @@ process.env.DATABASE_URL = `file:${path.join(os.tmpdir(), `almox-teste-${process
 export default defineConfig({
   test: {
     globalSetup: ["test/preparar-banco.ts"],
+    setupFiles: ["test/limpar-banco.ts"],
     fileParallelism: false,
   },
 });

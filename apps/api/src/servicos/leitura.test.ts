@@ -2,7 +2,6 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { prisma } from "../repositorios/prisma.js";
 import { resolverLeitura } from "./leitura.js";
 
-// Códigos 1xx para não colidir com os outros testes (o banco de teste é compartilhado).
 beforeAll(async () => {
   await prisma.item.createMany({
     data: [

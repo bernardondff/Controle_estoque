@@ -9,8 +9,10 @@ import "./estilos/base.css";
 import "./estilos/estoque.css";
 import "./estilos/ficha.css";
 import "./estilos/ler.css";
+import "./estilos/avisos.css";
 import { SessaoProvider } from "./sessao";
 import { BarraInferiorProvider } from "./barraInferior";
+import { AvisosProvider } from "./avisos";
 import { App } from "./App";
 
 createRoot(document.getElementById("raiz")!).render(
@@ -18,7 +20,9 @@ createRoot(document.getElementById("raiz")!).render(
     <BrowserRouter>
       <SessaoProvider>
         <BarraInferiorProvider>
-          <App />
+          <AvisosProvider>
+            <App />
+          </AvisosProvider>
         </BarraInferiorProvider>
       </SessaoProvider>
     </BrowserRouter>

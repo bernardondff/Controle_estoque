@@ -113,7 +113,8 @@ textarea.inp { padding: 10px 12px; resize: vertical; min-height: 64px; }
 }
 .aviso-saldo .icone, .aviso-saldo svg { flex: none; margin-top: 2px; }
 .aviso-saldo .link { padding: 0; color: #7A2414; }
-.nota-etapa { margin: 0; font-size: 13px; color: var(--texto-suave); }
+.erro-campo { margin: 0; font-size: 14px; color: #9A2A24; font-weight: 500; }
+.inp[aria-invalid="true"], .stepper.invalido { border-color: var(--zerado); box-shadow: 0 0 0 1px var(--zerado); }
 .confirmar {
   min-height: 52px; border: 0; border-radius: var(--raio-p); background: var(--acao); color: #fff;
   font-weight: 600; font-size: 17px; cursor: pointer; padding: 0 20px;
