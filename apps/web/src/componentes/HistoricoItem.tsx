@@ -2,7 +2,7 @@ import { ArrowDownLeft, ArrowUpRight, ClipboardCheck, Undo2, type LucideIcon } f
 import type { Movimentacao, TipoMovimentacao } from "../tipos";
 import { formatarDataCurta, formatarDataHora } from "../util/formato";
 
-const TIPO: Record<TipoMovimentacao, { rotulo: string; icone: LucideIcon; classe: string }> = {
+export const TIPO: Record<TipoMovimentacao, { rotulo: string; icone: LucideIcon; classe: string }> = {
   SAIDA: { rotulo: "Saída", icone: ArrowUpRight, classe: "t-saida" },
   ENTRADA: { rotulo: "Entrada", icone: ArrowDownLeft, classe: "t-entrada" },
   INVENTARIO: { rotulo: "Inventário", icone: ClipboardCheck, classe: "t-inventario" },
@@ -10,12 +10,12 @@ const TIPO: Record<TipoMovimentacao, { rotulo: string; icone: LucideIcon; classe
 };
 
 /** Variação no saldo, com sinal: −1, +2, ±0. */
-function variacao(m: Movimentacao) {
+export function variacao(m: Movimentacao) {
   const d = m.saldoPosterior - m.saldoAnterior;
   return { texto: d > 0 ? `+${d}` : d < 0 ? `−${-d}` : "±0", classe: d > 0 ? "v-mais" : d < 0 ? "v-menos" : "" };
 }
 
-function Tipo({ m }: { m: Movimentacao }) {
+export function Tipo({ m }: { m: Movimentacao }) {
   const t = TIPO[m.tipo];
   const Icone = t.icone;
   return (

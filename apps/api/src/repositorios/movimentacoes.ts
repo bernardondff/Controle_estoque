@@ -127,3 +127,72 @@ export async function estacoesUsadas(tipo: "SAIDA" | "ENTRADA"): Promise<string[
   });
   return grupos.map((g) => g.estacao!).filter(Boolean);
 }
+
+/* ---------------- Histórico (consulta e exportação) ---------------- */
+
+export interface FiltroConsulta {
+  itemCodigos?: string[]; // já resolvidos pelo serviço (nome → códigos)
+  desde?: Date; // inclusivo
+  antes?: Date; // exclusivo
+  estacao?: string; // contém
+  os?: string; // contém
+  usuarioId?: string;
+  tipo?: MovimentacaoVista["tipo"];
+}
+
+export interface MovimentacaoComItem extends MovimentacaoVista {
+  item: { codigo: string; nome: string; fotoPrincipal: string | null };
+}
+
+function ondeHistorico(f: FiltroConsulta) {
+  return {
+    ...(f.itemCodigos && { itemCodigo: { in: f.itemCodigos } }),
+    ...((f.desde || f.antes) && { dataHora: { ...(f.desde && { gte: f.desde }), ...(f.antes && { lt: f.antes }) } }),
+    ...(f.estacao && { estacao: { contains: f.estacao } }),
+    ...(f.os && { os: { contains: f.os } }),
+    ...(f.usuarioId && { usuarioId: f.usuarioId }),
+    ...(f.tipo && { tipo: f.tipo }),
+  };
+}
+
+/** Movimentações do filtro, da mais recente para a mais antiga, e o total sem paginação. */
+export async function consultarMovimentacoes(
+  filtro: FiltroConsulta,
+  pular: number,
+  limite: number,
+): Promise<{ total: number; linhas: MovimentacaoComItem[] }> {
+  const where = ondeHistorico(filtro);
+  const [total, movs] = await Promise.all([
+    prisma.movimentacao.count({ where }),
+    prisma.movimentacao.findMany({
+      where,
+      orderBy: [{ dataHora: "desc" }, { id: "desc" }],
+      skip: pular,
+      take: limite,
+      include: {
+        usuario: { select: { id: true, nome: true } },
+        estorno: { select: { id: true } },
+        item: {
+          select: { codigo: true, nome: true, fotos: { orderBy: { ordem: "asc" }, take: 1, select: { caminho: true } } },
+        },
+      },
+    }),
+  ]);
+  return {
+    total,
+    linhas: movs.map(({ usuarioId: _u, estorno, item: { fotos, ...item }, ...m }) => ({
+      ...m,
+      estornada: !!estorno,
+      item: { ...item, fotoPrincipal: fotos[0]?.caminho ?? null },
+    })),
+  };
+}
+
+/** Quem já registrou alguma movimentação (para o filtro "Usuário"). Só id e nome. */
+export async function usuariosComMovimentacoes(): Promise<{ id: string; nome: string }[]> {
+  return prisma.usuario.findMany({
+    where: { movimentacoes: { some: {} } },
+    select: { id: true, nome: true },
+    orderBy: { nome: "asc" },
+  });
+}

@@ -12,6 +12,7 @@ import "./estilos/ler.css";
 import "./estilos/avisos.css";
 import "./estilos/acesso.css";
 import "./estilos/usuarios.css";
+import "./estilos/historico.css";
 import { SessaoProvider } from "./sessao";
 import { BarraInferiorProvider } from "./barraInferior";
 import { AvisosProvider } from "./avisos";

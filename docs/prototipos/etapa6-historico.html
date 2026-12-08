@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Proposta — histórico de movimentações</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --marca-marinho:#28285C;--marca-azul:#0079BC;--fundo:#F1F3F6;--cartao:#fff;--borda:#E2E6EB;
+  --texto:#1A1D26;--texto-suave:#5B6573;--acao:#0079BC;--ok:#39753A;--zerado:#B44043;--alerta:#DF4B30;--critico:#FF8D03;
+  --raio-p:6px;--raio-m:10px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Fira Sans",system-ui,sans-serif;font-size:16px;line-height:1.45;color:var(--texto);background:var(--fundo)}
+button,input,select{font:inherit;color:inherit}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.aviso-p{background:#FFF7E6;border-bottom:1px solid #F3D9A6;color:#5A4410;font-size:13px;padding:6px 16px;text-align:center}
+
+/* Cabeçalho e abas (iguais ao sistema) */
+.cab{background:linear-gradient(90deg,var(--marca-marinho),var(--marca-azul));color:#fff;height:64px;display:flex;align-items:center;padding:0 20px;gap:20px}
+.logo{width:132px;height:36px;border:1.5px dashed rgba(255,255,255,.7);border-radius:4px;display:grid;place-items:center;font-size:13px;flex:none}
+.cab .campo-l{flex:1;max-width:520px;margin:0 auto;height:44px;background:#fff;border-radius:6px;color:#737D8C;display:flex;align-items:center;padding:0 12px;gap:10px}
+.cab .dir{margin-left:auto;display:flex;gap:12px;align-items:center}
+.selo{background:var(--alerta);border-radius:18px;height:36px;padding:0 12px;display:flex;align-items:center;gap:6px;font-weight:600}
+.av{width:36px;height:36px;border-radius:50%;background:#fff;color:var(--marca-marinho);display:grid;place-items:center;font-weight:600;font-size:14px}
+.abas{background:var(--fundo);border-bottom:1px solid var(--borda);display:flex;gap:2px;padding:0 20px}
+.abas a{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:116px;padding:10px 16px 9px;color:var(--texto-suave);text-decoration:none;font-size:14px;font-weight:500;border-bottom:3px solid transparent;border-radius:6px 6px 0 0}
+.abas a.at{background:#fff;color:var(--marca-azul);border-bottom-color:var(--marca-marinho)}
+.barra{display:none}
+
+main{max-width:1440px;margin:0 auto;padding:20px 20px 40px}
+.topo{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.topo h1{font-size:24px;font-weight:600;color:var(--marca-marinho);margin:0}
+.topo .resumo{color:var(--texto-suave);font-size:15px;margin:0 0 3px}
+.topo .acoes{margin-left:auto;display:flex;gap:8px}
+.btn{min-height:44px;border-radius:var(--raio-p);border:1px solid #C2CAD4;background:#fff;color:var(--marca-marinho);padding:0 14px;font-weight:500;display:inline-flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap}
+.btn.icone{width:44px;padding:0;justify-content:center}
+
+/* Filtros */
+.filtros{background:var(--cartao);border:1px solid var(--borda);border-radius:var(--raio-m);padding:14px 16px;margin-bottom:16px;display:grid;gap:12px}
+.linha-f{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-end}
+.grupo{display:flex;flex-direction:column;gap:6px}
+.grupo>span{font-size:14px;font-weight:500}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{height:40px;border-radius:20px;border:1px solid #C2CAD4;background:#fff;padding:0 14px;font-size:15px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--marca-marinho);border-color:var(--marca-marinho);color:#fff}
+.datas{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--texto-suave)}
+.inp{height:44px;border:1px solid #C2CAD4;border-radius:var(--raio-p);padding:0 12px;background:#fff;width:100%;font-size:16px}
+.datas .inp{width:150px}
+.campos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:12px;align-items:end}
+.campos label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500}
+.limpar{height:44px;border:0;background:transparent;color:var(--acao);font-weight:500;padding:0 6px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.ativos{display:none}
+
+/* Tabela */
+.tabela{background:var(--cartao);border:1px solid var(--borda);border-radius:var(--raio-m);overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:500;color:var(--texto-suave);font-size:14px;padding:10px 12px;background:#F7F9FB;border-bottom:1px solid var(--borda);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--borda);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#F7FAFD}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+.quando{white-space:nowrap;font-variant-numeric:tabular-nums}
+.quando small{display:block;color:var(--texto-suave);font-size:13px}
+.tipo{display:inline-flex;align-items:center;gap:6px;font-weight:500;white-space:nowrap}
+.tipo svg{width:18px;height:18px;color:var(--marca-marinho)}
+.item{display:flex;align-items:center;gap:10px;min-width:220px;color:inherit;text-decoration:none}
+.item img{width:44px;height:33px;object-fit:cover;border-radius:4px;flex:none;background:#E9EDF1}
+.item b{font-weight:500;display:block;line-height:1.25}
+.item code{font-family:inherit;font-size:13px;color:var(--texto-suave)}
+.qtd{font-weight:600;font-size:17px}
+.saldo{color:var(--texto-suave);white-space:nowrap}
+.saldo b{color:var(--texto);font-weight:600}
+.obs{display:block;color:var(--texto-suave);font-size:13px;font-style:italic}
+.estornado{display:inline-block;font-size:13px;border:1px solid #C2CAD4;border-radius:10px;padding:0 7px;color:var(--texto-suave);margin-left:6px}
+tr.foi-estornado .qtd,tr.foi-estornado .item b{text-decoration:line-through;text-decoration-color:#9AA3AE}
+.dia-cel{display:none}
+.mais{display:flex;justify-content:center;padding:16px 0 0;gap:12px;align-items:center;color:var(--texto-suave);font-size:14px}
+
+/* ---------- Tablet (640–1023): tabela compacta, células empilhadas ---------- */
+@media (max-width:1023px){
+  .campos{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .campos .limpar{justify-self:start}
+  .col-d{display:none}
+}
+.so-tab{display:none;color:var(--texto-suave);font-size:13px;font-weight:400}
+@media (min-width:640px) and (max-width:1023px){ .so-tab{display:block} .so-tab.in{display:inline} }
+
+/* ---------- Celular (<640): lista por dia + painel de filtros ---------- */
+@media (max-width:639px){
+  .aviso-p{font-size:12px}
+  .cab{height:56px;padding:0 12px;gap:10px}
+  .logo{width:104px;height:30px}
+  .cab .campo-l,.abas{display:none}
+  .selo{height:34px}
+  main{padding:14px 12px 96px}
+  .topo{align-items:center}
+  .topo h1{font-size:22px}
+  .topo .resumo{flex-basis:100%;order:3;margin:0}
+  .topo .btn-txt{display:none}
+  .filtros{display:none}
+  .ativos{display:flex;gap:6px;overflow-x:auto;margin:0 -12px 12px;padding:0 12px;scrollbar-width:none}
+  .ativos .chip{height:36px;font-size:14px;background:#fff;flex:none}
+  .ativos .chip svg{width:16px;height:16px}
+  .tabela{background:transparent;border:0;border-radius:0}
+  table,tbody{display:block}
+  thead{display:none}
+  tr.dia-cel{display:block;font-weight:600;font-size:15px;color:var(--marca-marinho);padding:14px 2px 6px}
+  tr.dia-cel td{display:block;padding:0;border:0;background:transparent}
+  tr.lin{display:grid;grid-template-columns:52px 1fr auto;grid-template-areas:"f n q" "f m s";column-gap:10px;row-gap:2px;background:#fff;border:1px solid var(--borda);border-radius:var(--raio-m);padding:10px 12px;margin-bottom:8px}
+  tr.lin td{display:none;padding:0;border:0}
+  tr.lin td.c-item{display:contents}
+  .item{display:contents}
+  .item img{grid-area:f;width:52px;height:39px;align-self:start}
+  .item .nm{grid-area:n;min-width:0}
+  .item b{font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  tr.lin td.c-meta{display:block;grid-area:m;font-size:13px;color:var(--texto-suave);line-height:1.35}
+  tr.lin td.c-qtd{display:block;grid-area:q;text-align:right}
+  tr.lin td.c-saldo{display:block;grid-area:s;text-align:right;font-size:13px}
+  .qtd{font-size:20px}
+  .mais{flex-direction:column}
+
+  .barra{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;height:64px;background:#fff;border-top:1px solid var(--borda)}
+  .barra a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;color:var(--texto-suave);text-decoration:none;font-weight:500}
+  .barra a.at{color:var(--marca-azul)}
+  .barra .ler span.c{width:52px;height:52px;border-radius:50%;background:var(--marca-azul);color:#fff;display:grid;place-items:center;margin-top:-22px;box-shadow:0 4px 10px rgba(0,121,188,.35)}
+}
+@media (min-width:640px){ .c-meta{display:none} }
+
+/* Painel inferior de filtros (celular) */
+.veu{display:none}
+body.painel .veu{display:block;position:fixed;inset:0;background:rgba(26,29,38,.45);z-index:40}
+.painel-f{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;max-height:88vh;overflow:auto;padding:8px 16px 0}
+.painel-f .puxador{width:40px;height:4px;border-radius:2px;background:#C9D0D9;margin:0 auto 8px}
+.painel-f header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.painel-f h2{margin:0;font-size:18px;color:var(--marca-marinho)}
+.painel-f .grupo{margin-bottom:14px}
+.painel-f .datas .inp{width:auto;flex:1}
+.painel-f label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500;margin-bottom:12px}
+.painel-f footer{position:sticky;bottom:0;background:#fff;display:flex;gap:10px;padding:12px 0 16px;border-top:1px solid var(--borda)}
+.painel-f footer .btn{flex:1;justify-content:center;min-height:48px}
+.painel-f footer .prim{background:var(--acao);color:#fff;border-color:var(--acao);font-weight:600}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-saida" viewBox="0 0 24 24"><path d="m18 9-6-6-6 6"/><path d="M12 3v14"/><path d="M5 21h14"/></symbol>
+  <symbol id="i-entrada" viewBox="0 0 24 24"><path d="M12 17V3"/><path d="m6 11 6 6 6-6"/><path d="M19 21H5"/></symbol>
+  <symbol id="i-inv" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></symbol>
+  <symbol id="i-est" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+  <symbol id="i-filtro" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></symbol>
+  <symbol id="i-pac" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/></symbol>
+  <symbol id="i-mov" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 12h16M4 6h16M4 18h16"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol>
+</svg>
+
+<div class="aviso-p">Proposta da etapa 6. Estações, OS e usuários são exemplos fictícios.</div>
+<header class="cab">
+  <div class="logo">logo SCGÁS</div>
+  <div class="campo-l"><svg class="i"><use href="#i-scan"/></svg>Ler código ou buscar item</div>
+  <div class="dir"><span class="selo"><svg class="i"><use href="#i-alerta"/></svg>28</span><span class="av">AP</span></div>
+</header>
+<nav class="abas">
+  <a href="#"><svg class="i"><use href="#i-pac"/></svg>Estoque</a>
+  <a href="#" class="at"><svg class="i"><use href="#i-mov"/></svg>Movimentações</a>
+</nav>
+
+<main>
+  <div class="topo">
+    <h1>Movimentações</h1>
+    <p class="resumo" id="resumo"></p>
+    <div class="acoes">
+      <button class="btn so-cel-f" id="abrir-f" style="display:none"><svg class="i"><use href="#i-filtro"/></svg>Filtros (2)</button>
+      <button class="btn"><svg class="i"><use href="#i-down"/></svg><span class="btn-txt">Exportar CSV</span></button>
+    </div>
+  </div>
+
+  <!-- Filtros (tablet e desktop) -->
+  <section class="filtros" aria-label="Filtros">
+    <div class="linha-f">
+      <div class="grupo"><span>Período</span>
+        <div class="chips"><button class="chip" aria-pressed="false">Hoje</button><button class="chip" aria-pressed="true">7 dias</button><button class="chip" aria-pressed="false">30 dias</button><button class="chip" aria-pressed="false">Escolher datas</button></div>
+      </div>
+      <div class="grupo"><span>Tipo</span>
+        <div class="chips"><button class="chip" aria-pressed="false">Todos</button><button class="chip" aria-pressed="true"><svg class="i"><use href="#i-saida"/></svg>Saída</button><button class="chip" aria-pressed="false"><svg class="i"><use href="#i-entrada"/></svg>Entrada</button><button class="chip" aria-pressed="false"><svg class="i"><use href="#i-inv"/></svg>Inventário</button><button class="chip" aria-pressed="false"><svg class="i"><use href="#i-est"/></svg>Estorno</button></div>
+      </div>
+    </div>
+    <div class="campos">
+      <label>Item<input class="inp" placeholder="Nome ou código ALM"></label>
+      <label>Estação / cliente<input class="inp" placeholder="Ex.: ERP-123"></label>
+      <label>Nº da OS ou NF<input class="inp"></label>
+      <label>Usuário<select class="inp"><option>Todos</option></select></label>
+      <button class="limpar">Limpar filtros</button>
+    </div>
+  </section>
+
+  <!-- Filtros ativos (celular) -->
+  <div class="ativos">
+    <button class="chip">7 dias <svg class="i"><use href="#i-x"/></svg></button>
+    <button class="chip">Saída <svg class="i"><use href="#i-x"/></svg></button>
+  </div>
+
+  <div class="tabela">
+    <table>
+      <thead><tr>
+        <th>Data e hora</th><th class="col-d">Tipo</th><th>Item</th><th class="num">Qtd.</th><th class="num">Saldo</th>
+        <th class="col-d">Estação / origem</th><th class="col-d">OS / NF</th><th>Motivo<span class="so-tab in"> · destino</span></th><th class="col-d">Usuário</th>
+      </tr></thead>
+      <tbody id="linhas"></tbody>
+    </table>
+  </div>
+  <div class="mais"><span>Mostrando 9 de 37</span><button class="btn">Carregar mais</button></div>
+</main>
+
+<nav class="barra">
+  <a href="#"><svg class="i"><use href="#i-pac"/></svg>Estoque</a>
+  <a href="#" class="ler"><span class="c"><svg class="i"><use href="#i-scan"/></svg></span>Ler</a>
+  <a href="#" class="at"><svg class="i"><use href="#i-mov"/></svg>Movimentações</a>
+  <a href="#"><svg class="i"><use href="#i-menu"/></svg>Mais</a>
+</nav>
+
+<div class="veu"><div class="painel-f" role="dialog" aria-label="Filtros">
+  <div class="puxador"></div>
+  <header><h2>Filtros</h2><button class="btn icone" aria-label="Fechar"><svg class="i"><use href="#i-x"/></svg></button></header>
+  <div class="grupo"><span>Período</span><div class="chips"><button class="chip" aria-pressed="false">Hoje</button><button class="chip" aria-pressed="true">7 dias</button><button class="chip" aria-pressed="false">30 dias</button><button class="chip" aria-pressed="false">Escolher datas</button></div></div>
+  <div class="grupo"><span>Tipo</span><div class="chips"><button class="chip" aria-pressed="false">Todos</button><button class="chip" aria-pressed="true">Saída</button><button class="chip" aria-pressed="false">Entrada</button><button class="chip" aria-pressed="false">Inventário</button><button class="chip" aria-pressed="false">Estorno</button></div></div>
+  <label>Item<input class="inp" placeholder="Nome ou código ALM"></label>
+  <label>Estação / cliente<input class="inp"></label>
+  <label>Nº da OS ou NF<input class="inp"></label>
+  <label>Usuário<select class="inp"><option>Todos</option></select></label>
+  <footer><button class="btn">Limpar</button><button class="btn prim">Ver 37 movimentações</button></footer>
+</div></div>
+
+<script>
+const F = "../../dados/fotos/";
+const L = [
+  {d:"08/12/2026",h:"14:32",t:"SAIDA",c:"ALM000023",n:"SENSOR DE PRESSAO 0-10BAR",q:1,a:4,p:3,e:"ERP-123",os:"OS-2026-0456",m:"Manutenção corretiva",u:"Ana P.",o:"Sensor com leitura travada"},
+  {d:"08/12/2026",h:"11:05",t:"SAIDA",c:"ALM000008",n:"DPS SINE TAMER ST-PCMF1P2-DIN",q:2,a:6,p:4,e:"ERP-087",os:"OS-2026-0451",m:"Substituição / troca",u:"Carlos M."},
+  {d:"08/12/2026",h:"09:18",t:"ENTRADA",c:"ALM000011",n:"FONTE 13.8V PAINEL AC",q:5,a:1,p:6,e:"Fornecedor exemplo",os:"NF 18.204",m:"Compra / recebimento",u:"Ana P."},
+  {d:"07/12/2026",h:"16:40",t:"ESTORNO",c:"ALM000020",n:"PEPERL FUCHS",q:1,a:2,p:3,e:"",os:"",m:"Lançado no item errado",u:"Admin",ref:"saída de 07/12 15:52"},
+  {d:"07/12/2026",h:"15:52",t:"SAIDA",c:"ALM000020",n:"PEPERL FUCHS",q:1,a:3,p:2,e:"ERP-123",os:"OS-2026-0449",m:"Instalação nova",u:"Carlos M.",x:true},
+  {d:"07/12/2026",h:"15:55",t:"SAIDA",c:"ALM000021",n:"PEPPERL FUCHS",q:1,a:5,p:4,e:"ERP-123",os:"OS-2026-0449",m:"Instalação nova",u:"Carlos M."},
+  {d:"07/12/2026",h:"08:12",t:"INVENTARIO",c:"ALM000024",n:"SENSOR DE PRESSAO 0-10BAR TDL",q:7,a:8,p:7,e:"",os:"",m:"Inventário",u:"Ana P."},
+  {d:"05/12/2026",h:"13:27",t:"SAIDA",c:"ALM000014",n:"ISOLADOR DE SINAL SENSE",q:1,a:2,p:1,e:"CLI-0412",os:"CH-77812",m:"Envio para conserto / garantia",u:"Ana P."},
+  {d:"05/12/2026",h:"10:03",t:"ENTRADA",c:"ALM000028",n:"SENSOR MAGNÉTICO SHUT OFF",q:2,a:0,p:2,e:"ERP-087",os:"OS-2026-0440",m:"Devolução de campo",u:"Carlos M."},
+];
+const NOME={SAIDA:"Saída",ENTRADA:"Entrada",INVENTARIO:"Inventário",ESTORNO:"Estorno"};
+const ICO={SAIDA:"i-saida",ENTRADA:"i-entrada",INVENTARIO:"i-inv",ESTORNO:"i-est"};
+const qtd=l=>l.t==="SAIDA"?"−"+l.q:l.t==="INVENTARIO"?"="+l.q:"+"+(l.t==="ESTORNO"?l.p-l.a:l.q);
+const dif=l=>l.t==="INVENTARIO"?`<small class="so-tab">dif. ${l.p-l.a>0?"+":"−"}${Math.abs(l.p-l.a)}</small>`:"";
+const rotDia=d=>d==="08/12/2026"?"Hoje, 08/12":d==="07/12/2026"?"Ontem, 07/12":"Sex., 05/12";
+let html="",dia="";
+for(const l of L){
+  if(l.d!==dia){dia=l.d;html+=`<tr class="dia-cel"><td>${rotDia(dia)}</td></tr>`;}
+  const destino=[l.e,l.os].filter(Boolean).join(" · ");
+  const meta=[NOME[l.t],l.t==="ESTORNO"?"de "+l.ref:destino,l.h,l.u].filter(Boolean).join(" · ");
+  html+=`<tr class="lin${l.x?" foi-estornado":""}">
+    <td class="quando">${l.d}<small>${l.h}<span class="so-tab in"> · ${l.u}</span></small></td>
+    <td class="col-d"><span class="tipo"><svg class="i"><use href="#${ICO[l.t]}"/></svg>${NOME[l.t]}</span></td>
+    <td class="c-item"><a class="item" href="#"><img src="${F}${l.c}-1.jpg" alt="" loading="lazy"><span class="nm"><b>${l.n}</b><code>${l.c}</code>${l.x?'<span class="estornado">estornada</span>':""}</span></a></td>
+    <td class="num c-qtd"><span class="qtd">${qtd(l)}</span>${dif(l)}</td>
+    <td class="num c-saldo"><span class="saldo">${l.a} → <b>${l.p}</b></span></td>
+    <td class="col-d">${l.e||"—"}</td>
+    <td class="col-d">${l.os||"—"}</td>
+    <td>${l.m}${l.o?`<span class="obs">${l.o}</span>`:""}${l.ref?`<span class="obs">Estorno da ${l.ref}</span>`:""}<span class="so-tab"><span class="tipo">${NOME[l.t]}</span>${destino?" · "+destino:""}</span></td>
+    <td class="col-d">${l.u}</td>
+    <td class="c-meta">${meta}</td>
+  </tr>`;
+}
+document.getElementById("linhas").innerHTML=html;
+document.getElementById("resumo").textContent="37 no período · 01/12 a 08/12/2026";
+const cel=matchMedia("(max-width:639px)").matches;
+if(cel)document.getElementById("abrir-f").style.display="inline-flex";
+if(new URLSearchParams(location.search).has("painel"))document.body.classList.add("painel");
+</script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+/* ---------- Histórico de movimentações (etapa 6) ---------- */
+.hist-topo { display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.hist-topo .tela-titulo { margin: 0; }
+.hist-resumo { margin: 0; color: var(--texto-suave); font-size: 15px; font-variant-numeric: tabular-nums; }
+.hist-acoes { display: flex; gap: 8px; margin-left: auto; }
+.hist-acoes .btn-ler { min-height: var(--toque); font-weight: 500; text-decoration: none; }
+.hist-botao-filtros { display: none !important; }
+
+/* Filtros (tablet e computador) */
+.hist-filtros {
+  background: var(--cartao); border: 1px solid var(--borda); border-radius: var(--raio-m);
+  padding: 14px 16px; margin-bottom: 16px; position: relative;
+}
+.hist-campos { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: flex-start; }
+.hist-grupo { border: 0; margin: 0; padding: 0; min-width: 0; }
+.hist-grupo legend { font-size: 14px; font-weight: 500; padding: 0; margin-bottom: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
+.hist-datas { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.hist-datas label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 500; }
+.hist-datas .inp { width: 170px; }
+.hist-textos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; flex-basis: 100%; }
+.hist-limpar { position: absolute; top: 12px; right: 16px; }
+.hist-ativos { display: none; }
+
+/* Resultados */
+.hist-resultado.atualizando { opacity: .6; transition: opacity .15s; }
+.hist-carregando { color: var(--texto-suave); padding: 24px 4px; }
+.hist-tabela .tabela td { padding: 9px 12px; }
+.hist-tabela th { white-space: nowrap; }
+.hist-os { white-space: nowrap; }
+.hist-quando { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hist-quando small { display: block; font-size: 13px; color: var(--texto-suave); }
+.hist-item { display: flex; align-items: center; gap: 10px; min-width: 220px; color: var(--texto); text-decoration: none; }
+.hist-item b { display: block; font-weight: 500; line-height: 1.25; }
+.hist-item:hover b { color: var(--marca-azul); text-decoration: underline; }
+.hist-item .mini { width: 52px; height: 39px; object-fit: cover; border-radius: 4px; flex: none; background: #E9EDF2; }
+.hist-item .cod, .hist-cartao .cod { font-size: 13px; color: var(--texto-suave); }
+.hist-qtd { font-weight: 600; font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hist-dif { display: block; font-size: 13px; color: var(--texto-suave); white-space: nowrap; }
+.hist-saldo { color: var(--texto-suave); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hist-saldo b { color: var(--texto); font-weight: 600; }
+.hist-obs { display: block; font-size: 13px; color: var(--texto-suave); font-style: italic; }
+.estornada .hist-item b, .estornada .hist-qtd, .estornada .hist-cartao-nome b { text-decoration: line-through; text-decoration-color: #9AA3AE; }
+.so-tablet { display: none; }
+.hist-destino { font-size: 13px; color: var(--texto-suave); }
+.hist-destino .tipo { font-size: 13px; }
+.hist-destino .tipo svg { width: 14px; height: 14px; }
+.hist-lista-dias { display: none; }
+.hist-mais { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 16px 0 0; color: var(--texto-suave); font-size: 14px; flex-wrap: wrap; }
+
+/* Telas sensíveis ao toque (celular e tablet): alvos de pelo menos 44 px */
+@media (pointer: coarse) {
+  .chip, .chips .chip { min-height: var(--toque); }
+}
+
+/* ---------- Tablet: tabela compacta, colunas empilhadas ---------- */
+@media (max-width: 1199px) {
+  .col-desk { display: none; }
+  .so-tablet { display: inline; }
+  .hist-destino.so-tablet { display: block; }
+}
+@media (max-width: 1023px) {
+  .hist-textos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hist-item { min-width: 0; }
+}
+
+/* ---------- Celular: lista por dia e painel de filtros ---------- */
+@media (max-width: 639px) {
+  .hist-resumo { order: 3; flex-basis: 100%; }
+  .hist-botao-filtros { display: inline-flex !important; }
+  .hist-texto-exportar { display: none; }
+  .hist-acoes a.btn-ler { width: var(--toque); padding: 0; }
+  .hist-filtros, .hist-tabela { display: none; }
+
+  .hist-ativos {
+    display: flex; gap: 6px; list-style: none; padding: 0 12px; margin: 0 -12px 8px;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .hist-ativos .chip { display: inline-flex; align-items: center; gap: 4px; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+
+  .hist-lista-dias { display: block; }
+  .hist-dia { font-size: 15px; font-weight: 600; color: var(--marca-marinho); margin: 14px 2px 6px; }
+  .hist-lista-dias ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .hist-cartao {
+    display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; grid-template-areas: "f n q" "f m s";
+    gap: 2px 10px; padding: 10px 12px; background: var(--cartao); border: 1px solid var(--borda);
+    border-radius: var(--raio-m); color: var(--texto); text-decoration: none;
+  }
+  .hist-cartao:active { background: #F7F9FB; }
+  .hist-cartao-foto { grid-area: f; width: 52px; height: 39px; object-fit: cover; border-radius: 4px; background: #E9EDF2; }
+  .hist-cartao-nome { grid-area: n; min-width: 0; }
+  .hist-cartao-nome b {
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    font-weight: 500; font-size: 15px; line-height: 1.3;
+  }
+  .hist-cartao-qtd { grid-area: q; text-align: right; }
+  .hist-cartao-qtd .hist-qtd { font-size: 20px; }
+  .hist-cartao-meta { grid-area: m; font-size: 13px; color: var(--texto-suave); line-height: 1.4; }
+  .hist-cartao-motivo { display: block; }
+  .hist-cartao-saldo { grid-area: s; text-align: right; font-size: 13px; align-self: end; }
+  .hist-mais { flex-direction: column; gap: 8px; }
+  .hist-mais .btn-ler { width: 100%; }
+}
+
+/* Painel que sobe de baixo (só é aberto no celular) */
+.painel-filtros {
+  border: 0; padding: 0; margin: auto 0 0; width: 100%; max-width: 100%; max-height: 88dvh;
+  border-radius: 16px 16px 0 0; color: var(--texto); display: flex; flex-direction: column;
+}
+.painel-filtros:not([open]) { display: none; }
+.painel-filtros::backdrop { background: rgba(26, 29, 38, .45); }
+.painel-filtros-topo { display: flex; align-items: center; justify-content: space-between; padding: 10px 8px 4px 16px; }
+.painel-filtros-topo h2 { margin: 0; font-size: 18px; font-weight: 600; color: var(--marca-marinho); }
+.painel-fechar { width: var(--toque); height: var(--toque); border: 0; background: transparent; display: grid; place-items: center; cursor: pointer; color: var(--texto-suave); }
+.painel-filtros-corpo { overflow: auto; padding: 4px 16px 12px; }
+.painel-filtros .hist-campos { flex-direction: column; flex-wrap: nowrap; gap: 14px; align-items: stretch; }
+.painel-filtros .hist-textos { grid-template-columns: 1fr; }
+.painel-filtros .hist-datas label { flex: 1; }
+.painel-filtros .hist-datas .inp { width: 100%; }
+.painel-filtros-rodape {
+  display: flex; gap: 10px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--borda); background: #fff;
+}
+.painel-filtros-rodape .btn-ler { flex: 1; }
+.painel-filtros-rodape .prim { flex: 2; }
+@media (prefers-reduced-motion: no-preference) {
+  .painel-filtros[open] { animation: subir .2s ease-out; }
+  @keyframes subir { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } }
+}

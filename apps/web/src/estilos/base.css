@@ -33,7 +33,7 @@ input, select, textarea { font-size: 16px; } /* evita zoom no iPhone */
   height: var(--cab-alt); max-width: var(--largura-max); margin: 0 auto;
   padding: 0 20px; display: flex; align-items: center; gap: 20px;
 }
-.marca { display: flex; align-items: center; gap: 14px; min-width: 0; color: inherit; text-decoration: none; }
+.marca { display: flex; align-items: center; gap: 14px; flex: none; color: inherit; text-decoration: none; }
 .logo-img { height: 36px; width: auto; display: block; }
 .logo-reserva {
   width: 132px; height: 36px; border: 1.5px dashed rgba(255,255,255,.7); border-radius: 4px;
@@ -140,8 +140,15 @@ main { max-width: var(--largura-max); margin: 0 auto; padding: 20px 20px 40px; }
 .lista-mais .icone { color: var(--marca-azul); }
 
 /* ---------- Responsivo ---------- */
+@media (max-width: 1199px) {
+  .produto { display: none; }
+}
+/* Tablet: o campo do leitor ganha o espaço */
 @media (max-width: 1023px) {
-  .relogio, .produto { display: none; }
+  .relogio, .leitor .dica { display: none; }
+}
+@media (max-width: 899px) {
+  .usuario-nome { display: none; }
 }
 @media (max-width: 639px) {
   .cab-in { padding: 0 12px; gap: 10px; }

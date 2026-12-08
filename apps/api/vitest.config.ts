@@ -11,5 +11,6 @@ export default defineConfig({
     globalSetup: ["test/preparar-banco.ts"],
     setupFiles: ["test/limpar-banco.ts"],
     fileParallelism: false,
+    exclude: ["dist/**", "node_modules/**"],
   },
 });

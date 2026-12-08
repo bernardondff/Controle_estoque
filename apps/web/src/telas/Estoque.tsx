@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
-import { LayoutGrid, PackageSearch, RefreshCw, Rows3, Search, X } from "lucide-react";
+import { Download, LayoutGrid, PackageSearch, RefreshCw, Rows3, Search, X } from "lucide-react";
 import { useConsulta } from "../hooks/useConsulta";
 import { EstadoVazio } from "../componentes/EstadoVazio";
 import { FotoItem } from "../componentes/FotoItem";
@@ -68,6 +68,10 @@ export function Estoque() {
               <Rows3 size={20} aria-hidden />
             </button>
           </div>
+          <a className="exportar-saldo" href="/api/exportar/saldo.csv" download title="Exportar saldo (CSV, abre no Excel)" aria-label="Exportar saldo (CSV, abre no Excel)">
+            <Download size={20} aria-hidden />
+            <span>Exportar saldo</span>
+          </a>
         </div>
       </div>
 

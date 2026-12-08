@@ -230,6 +230,7 @@ Referências: logo oficial SCGÁS (em `/assets/marca`) e o SCADA (SCADAFlex) que
 ## 10. Requisitos não funcionais
 
 - Celular primeiro: funciona em 360 px; alvos de toque ≥ 44 px; inputs 16 px (evita zoom no iPhone).
+- Tablet também é uso principal (almoxarifes cadastram itens pelo tablet — 08/12/2026): conferir 768 px em pé e 1024 px deitado; telas de cadastro pensadas primeiro para o tablet.
 - Saldo atualizado nos outros aparelhos em ≤ 5 s (polling ou SSE no esboço).
 - Português do Brasil, datas `dd/mm/aaaa HH:mm`, fuso America/Sao_Paulo.
 - Acessibilidade: foco visível, contraste AA, `aria-label` nos botões de ícone, `prefers-reduced-motion`.
@@ -255,7 +256,7 @@ Pendências de cadastro (não inventar valores): descrição com modelo de cada 
 8. Etiquetas PDF; estorno.
 9. Revisão no celular real (servidor local acessível pela rede) e ajustes.
 
-Antes de cada etapa visual, proponha o layout; mostre no navegador e confira em 360 px e 1280 px.
+Antes de cada etapa visual, proponha o layout; mostre no navegador e confira em 360 px, 768 px (tablet) e 1280 px.
 
 ## 13. Critérios de aceite do esboço
 

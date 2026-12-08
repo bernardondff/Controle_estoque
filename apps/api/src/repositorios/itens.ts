@@ -72,3 +72,13 @@ export async function buscarPorEtiquetaMnt(
     .filter((i) => normalizar(i.etiquetaMnt!) === etiqueta)
     .map(({ codigo, ativo }) => ({ codigo, ativo }));
 }
+
+/** Código e textos de identificação de todos os itens, inclusive fora de uso (histórico). */
+export async function listarIdentificacaoItens(): Promise<
+  { codigo: string; nome: string; descricao: string | null; etiquetaMnt: string | null }[]
+> {
+  return prisma.item.findMany({
+    orderBy: { numero: "asc" },
+    select: { codigo: true, nome: true, descricao: true, etiquetaMnt: true },
+  });
+}

@@ -40,3 +40,14 @@ export interface FichaItem {
   };
   movimentacoes: Movimentacao[];
 }
+
+export interface LinhaHistorico extends Movimentacao {
+  item: { codigo: string; nome: string; foto: string | null };
+}
+
+export interface PaginaHistorico {
+  movimentacoes: LinhaHistorico[];
+  total: number;
+  pagina: number;
+  porPagina: number;
+}
