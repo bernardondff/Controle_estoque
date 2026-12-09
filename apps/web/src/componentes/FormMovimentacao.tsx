@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Minus, Plus, TriangleAlert } from "lucide-react";
+import { Minus, Plus, TriangleAlert, Wrench } from "lucide-react";
 import { api, ErroApi } from "../api";
 import { useAvisar } from "../avisos";
 import { MOTIVOS_ENTRADA, MOTIVOS_SAIDA } from "../constantes";
 import { avisarEstoqueMudou } from "../estoqueMudou";
+import { useOSAtiva } from "../osAtiva";
 import type { Movimentacao, Situacao } from "../tipos";
 import { FotoItem } from "./FotoItem";
 
@@ -38,6 +39,7 @@ interface Props {
  */
 export function FormMovimentacao({ item, tipoInicial = "SAIDA" }: Props) {
   const avisar = useAvisar();
+  const { osAtiva, usarOS } = useOSAtiva();
   const [tipo, setTipo] = useState<TipoMov>(tipoInicial);
   const [quantidade, setQuantidade] = useState(1);
   const [estacao, setEstacao] = useState("");
@@ -49,11 +51,18 @@ export function FormMovimentacao({ item, tipoInicial = "SAIDA" }: Props) {
   const enviandoRef = useRef(false);
 
   // Inventário começa com o saldo atual; saída/entrada começam em 1.
+  // Saída com uma OS em uso: estação, OS e motivo vêm da OS (o técnico ainda pode mudar).
   useEffect(() => {
     setQuantidade(tipo === "INVENTARIO" ? item.saldo : 1);
-    setMotivo("");
+    if (tipo === "SAIDA" && osAtiva) {
+      setEstacao(osAtiva.estacao);
+      setOs(osAtiva.numero);
+      setMotivo((MOTIVOS_SAIDA as readonly string[]).includes(osAtiva.motivo) ? osAtiva.motivo : "");
+    } else {
+      setMotivo("");
+    }
     setErros({});
-  }, [tipo]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [tipo, osAtiva?.numero]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const minimo = tipo === "INVENTARIO" ? 0 : 1; // RN10
   const insuficiente = tipo === "SAIDA" && quantidade > item.saldo; // RN01 (o back-end valida de novo)
@@ -108,9 +117,12 @@ export function FormMovimentacao({ item, tipoInicial = "SAIDA" }: Props) {
       });
       avisarSucesso(r);
       setQuantidade(tipo === "INVENTARIO" ? r.saldo : 1);
-      setEstacao("");
-      setOs("");
-      setMotivo("");
+      if (!(tipo === "SAIDA" && osAtiva && os === osAtiva.numero)) {
+        // Com a OS em uso, os campos ficam para a próxima peça da mesma OS.
+        setEstacao("");
+        setOs("");
+        setMotivo("");
+      }
       setObservacao("");
       setErros({});
       avisarEstoqueMudou();
@@ -218,6 +230,15 @@ export function FormMovimentacao({ item, tipoInicial = "SAIDA" }: Props) {
           </p>
         )}
 
+        {tipo === "SAIDA" && osAtiva && (
+          <p className="mov-os-ativa">
+            <Wrench size={18} aria-hidden />
+            <span>
+              {os === osAtiva.numero ? "Saída para a " : "OS em uso: "}<b>{osAtiva.numero}</b> · {osAtiva.titulo}
+            </span>
+            <button type="button" className="link" onClick={() => usarOS(null)}>Parar de usar</button>
+          </p>
+        )}
         {tipo !== "INVENTARIO" && (
           <>
             <div className="duas">

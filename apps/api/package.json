@@ -12,7 +12,8 @@
     "db:seed": "prisma db seed",
     "test": "vitest run",
     "postinstall": "prisma generate",
-    "criar-admin": "tsx scripts/criar-admin.ts"
+    "criar-admin": "tsx scripts/criar-admin.ts",
+    "simular-os": "tsx scripts/simular-os.ts"
   },
   "dependencies": {
     "@fontsource/fira-sans": "^5.3.1",

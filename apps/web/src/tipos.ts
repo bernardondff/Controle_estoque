@@ -67,3 +67,30 @@ export interface FotoCadastro {
   url: string;
   ordem: number;
 }
+
+export type StatusOS = "ABERTA" | "EM_ANDAMENTO" | "CONCLUIDA";
+export type PrioridadeOS = "ALTA" | "NORMAL" | "BAIXA";
+
+export interface OrdemServico {
+  numero: string;
+  titulo: string;
+  estacao: string;
+  motivo: string;
+  prioridade: PrioridadeOS;
+  status: StatusOS;
+  descricao: string | null;
+  abertaEm: string;
+  concluidaEm: string | null;
+  responsavel: { id: string; nome: string } | null;
+  pecas: number;
+}
+
+export interface ListaOS {
+  ordens: OrdemServico[];
+  contagem: Record<StatusOS, number>;
+}
+
+export interface FichaOS {
+  os: OrdemServico;
+  movimentacoes: LinhaHistorico[];
+}

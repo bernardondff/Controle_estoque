@@ -107,6 +107,7 @@ model Usuario {
   atualizadoEm     DateTime       @updatedAt @map("atualizado_em")
   movimentacoes    Movimentacao[]
   sessoes          Sessao[]
+  ordensServico    OrdemServico[]
 
   @@map("usuarios")
 }
@@ -122,4 +123,38 @@ model Sessao {
 
   @@index([usuarioId])
   @@map("sessoes")
+}
+
+enum StatusOS {
+  ABERTA
+  EM_ANDAMENTO
+  CONCLUIDA
+}
+
+enum PrioridadeOS {
+  ALTA
+  NORMAL
+  BAIXA
+}
+
+// Ordem de serviço (esboço da barra de OS). A ligação com as peças é pelo texto:
+// movimentacoes.os = ordens_servico.numero — as movimentações continuam imutáveis (RN05)
+// e saídas para chamados que não estão aqui seguem funcionando.
+model OrdemServico {
+  numero        String       @id // ex.: OS-2026-0456
+  titulo        String
+  estacao       String // estação/cliente onde o serviço é feito
+  motivo        String // mesmo vocabulário dos motivos de saída
+  prioridade    PrioridadeOS @default(NORMAL)
+  status        StatusOS     @default(ABERTA)
+  descricao     String?
+  responsavelId String?      @map("responsavel_id")
+  responsavel   Usuario?     @relation(fields: [responsavelId], references: [id])
+  simulada      Boolean      @default(false) // criada pelo script de simulação (pode ser apagada por ele)
+  abertaEm      DateTime     @default(now()) @map("aberta_em")
+  concluidaEm   DateTime?    @map("concluida_em")
+  atualizadoEm  DateTime     @updatedAt @map("atualizado_em")
+
+  @@index([status, abertaEm])
+  @@map("ordens_servico")
 }

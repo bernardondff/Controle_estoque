@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { Database, KeyRound, LogOut, SquarePlus, Users } from "lucide-react";
+import { ClipboardList, Database, KeyRound, LogOut, SquarePlus, Users } from "lucide-react";
 import { NOME_PERFIL, useSessao } from "../sessao";
 
 export function Mais() {
@@ -8,6 +8,7 @@ export function Mais() {
     <>
       <h1 className="tela-titulo">Mais</h1>
       <ul className="lista-mais">
+        <li><Link to="/os"><ClipboardList className="icone" size={22} aria-hidden />Ordens de serviço</Link></li>
         <li><Link to="/mnt"><Database className="icone" size={22} aria-hidden />Catálogo MNT</Link></li>
         {pode("ADMIN") && (
           <>

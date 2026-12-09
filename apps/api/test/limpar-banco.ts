@@ -8,5 +8,6 @@ beforeAll(async () => {
   await prisma.fotoItem.deleteMany();
   await prisma.item.deleteMany();
   await prisma.estacao.deleteMany();
+  await prisma.ordemServico.deleteMany();
   await prisma.usuario.deleteMany();
 });

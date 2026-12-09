@@ -1,6 +1,7 @@
 import { Route, Routes } from "react-router";
 import { Cabecalho } from "./componentes/Cabecalho";
 import { AbasDesktop, BarraInferior } from "./componentes/Navegacao";
+import { BarraOS } from "./componentes/BarraOS";
 import { Estoque } from "./telas/Estoque";
 import { Movimentacoes } from "./telas/Movimentacoes";
 import { CatalogoMnt } from "./telas/CatalogoMnt";
@@ -11,6 +12,8 @@ import { Mais } from "./telas/Mais";
 import { NaoEncontrada } from "./telas/NaoEncontrada";
 import { FichaItem } from "./telas/FichaItem";
 import { Usuarios } from "./telas/Usuarios";
+import { OrdensServico } from "./telas/OrdensServico";
+import { FichaOS } from "./telas/FichaOS";
 import { TrocarSenha } from "./telas/TrocarSenha";
 import { Carregando, CriarSenha, Entrar, FalhaConexao } from "./telas/Acesso";
 import { useSessao } from "./sessao";
@@ -35,22 +38,29 @@ function Sistema() {
   return (
     <>
       <Cabecalho />
-      <AbasDesktop />
-      <main id="conteudo">
-        <Routes>
-          <Route path="/" element={<Estoque />} />
-          <Route path="/itens/:codigo" element={<FichaItem />} />
-          <Route path="/movimentacoes" element={<Movimentacoes />} />
-          <Route path="/mnt" element={<CatalogoMnt />} />
-          <Route path="/cadastro/etiquetas" element={<Etiquetas />} />
-          <Route path="/cadastro/:codigo?" element={<Cadastro />} />
-          <Route path="/usuarios" element={<Usuarios />} />
-          <Route path="/conta/senha" element={<TrocarSenha />} />
-          <Route path="/ler" element={<LerCodigo />} />
-          <Route path="/mais" element={<Mais />} />
-          <Route path="*" element={<NaoEncontrada />} />
-        </Routes>
-      </main>
+      <div className="corpo">
+        <BarraOS />
+        <div className="corpo-conteudo">
+          <AbasDesktop />
+          <main id="conteudo">
+            <Routes>
+              <Route path="/" element={<Estoque />} />
+              <Route path="/itens/:codigo" element={<FichaItem />} />
+              <Route path="/movimentacoes" element={<Movimentacoes />} />
+              <Route path="/mnt" element={<CatalogoMnt />} />
+              <Route path="/cadastro/etiquetas" element={<Etiquetas />} />
+              <Route path="/cadastro/:codigo?" element={<Cadastro />} />
+              <Route path="/usuarios" element={<Usuarios />} />
+              <Route path="/os" element={<OrdensServico />} />
+              <Route path="/os/:numero" element={<FichaOS />} />
+              <Route path="/conta/senha" element={<TrocarSenha />} />
+              <Route path="/ler" element={<LerCodigo />} />
+              <Route path="/mais" element={<Mais />} />
+              <Route path="*" element={<NaoEncontrada />} />
+            </Routes>
+          </main>
+        </div>
+      </div>
       <BarraInferior />
     </>
   );

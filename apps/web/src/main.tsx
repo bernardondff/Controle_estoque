@@ -15,8 +15,10 @@ import "./estilos/usuarios.css";
 import "./estilos/historico.css";
 import "./estilos/cadastro.css";
 import "./estilos/etiquetas.css";
+import "./estilos/os.css";
 import { SessaoProvider } from "./sessao";
 import { BarraInferiorProvider } from "./barraInferior";
+import { OSAtivaProvider } from "./osAtiva";
 import { AvisosProvider } from "./avisos";
 import { App } from "./App";
 
@@ -26,7 +28,9 @@ createRoot(document.getElementById("raiz")!).render(
       <SessaoProvider>
         <BarraInferiorProvider>
           <AvisosProvider>
-            <App />
+            <OSAtivaProvider>
+              <App />
+            </OSAtivaProvider>
           </AvisosProvider>
         </BarraInferiorProvider>
       </SessaoProvider>
