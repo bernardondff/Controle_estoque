@@ -47,7 +47,7 @@ const saida = (item: string, quantidade: number, usuario = "u-operador") =>
 const entrada = (item: string, quantidade: number, almoxarifado = "central") =>
   lancar({ item, tipo: "ENTRADA", quantidade, almoxarifado, motivo: "Compra / recebimento" }, "u-admin");
 const ficha = async (codigo: string) => (await pedir("GET", `/itens/${codigo}`, "u-consulta")).corpo.item;
-const local = (item: { saldosPorAlmoxarifado: { almoxarifadoId: string }[] }, id: string) =>
+const local = (item: { saldosPorAlmoxarifado: { almoxarifadoId: string; saldo: number; reservado: number; disponivel: number }[] }, id: string) =>
   item.saldosPorAlmoxarifado.find((l) => l.almoxarifadoId === id);
 const fila = async () => (await pedir("GET", "/aprovacoes/pendentes", "u-consulta")).corpo as { id: string }[];
 const indicadores = async () => (await pedir("GET", "/indicadores", "u-consulta")).corpo;

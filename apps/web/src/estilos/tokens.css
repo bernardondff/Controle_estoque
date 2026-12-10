@@ -28,3 +28,14 @@
 @media (max-width: 639px) {
   :root { --cab-alt: 56px; }
 }
+
+/* Atualização Storeroom (10/12/2026): níveis de estoque e aprovação.
+   Repor = amarelo (texto escuro); acima do máximo = azul-claro, distinto do azul da marca. */
+:root {
+  --repor: #F2C230;
+  --repor-texto: #1A1A1A;
+  --excesso: #CDE8F0;
+  --excesso-texto: #12404D;
+  --pendente: #0079BC;      /* aguardando aprovação: não é alarme */
+  --pendente-claro: #E6F2FA;
+}

@@ -20,6 +20,10 @@
 .aviso-fechar:hover { background: var(--fundo); color: var(--texto); }
 .aviso-critico { border-left-color: var(--critico); }
 .aviso-critico .aviso-icone { color: #B86200; }
+.aviso-repor { border-left-color: var(--repor); }
+.aviso-repor .aviso-icone { color: #8A6A00; }
+.aviso-pendente { border-left-color: var(--pendente); }
+.aviso-pendente .aviso-icone { color: var(--pendente); }
 .aviso-zerado, .aviso-erro { border-left-color: var(--zerado); }
 .aviso-zerado .aviso-icone, .aviso-erro .aviso-icone { color: var(--zerado); }
 @keyframes aviso-entra { from { opacity: 0; transform: translateY(8px); } }

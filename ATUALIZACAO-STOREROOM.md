@@ -188,3 +188,5 @@ Rotas existentes alteradas:
 - Almoxarifado só é desativado vazio e sem pedidos pendentes envolvendo ele; desativado não recebe movimentações.
 - Trava de concorrência por item (cobre todos os almoxarifados do item e a transferência).
 - Relatórios contam só movimentações que valem e não foram estornadas.
+- Telas (front): o filtro de almoxarifado da lista só aparece com mais de um almoxarifado ativo; com um escolhido, o número grande é o saldo dele e a pílula de situação continua pelo total (níveis são do item). O formulário lembra o último almoxarifado usado no aparelho.
+- **Aba "Oracle" não implementada**: o conteúdo depende dos detalhes do Oracle (em aberto, §14 do CLAUDE.md). O Catálogo MNT continua como está.

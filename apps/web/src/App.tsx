@@ -17,6 +17,10 @@ import { FichaOS } from "./telas/FichaOS";
 import { TrocarSenha } from "./telas/TrocarSenha";
 import { Carregando, CriarSenha, Entrar, FalhaConexao } from "./telas/Acesso";
 import { useSessao } from "./sessao";
+import { DadosCompartilhadosProvider } from "./indicadores";
+import { Aprovacoes } from "./telas/Aprovacoes";
+import { Relatorios } from "./telas/Relatorios";
+import { Almoxarifados } from "./telas/Almoxarifados";
 
 export function App() {
   const { estado } = useSessao();
@@ -36,7 +40,7 @@ export function App() {
 
 function Sistema() {
   return (
-    <>
+    <DadosCompartilhadosProvider>
       <Cabecalho />
       <div className="corpo">
         <BarraOS />
@@ -47,6 +51,9 @@ function Sistema() {
               <Route path="/" element={<Estoque />} />
               <Route path="/itens/:codigo" element={<FichaItem />} />
               <Route path="/movimentacoes" element={<Movimentacoes />} />
+              <Route path="/aprovacoes" element={<Aprovacoes />} />
+              <Route path="/relatorios" element={<Relatorios />} />
+              <Route path="/almoxarifados" element={<Almoxarifados />} />
               <Route path="/mnt" element={<CatalogoMnt />} />
               <Route path="/cadastro/etiquetas" element={<Etiquetas />} />
               <Route path="/cadastro/:codigo?" element={<Cadastro />} />
@@ -62,6 +69,6 @@ function Sistema() {
         </div>
       </div>
       <BarraInferior />
-    </>
+    </DadosCompartilhadosProvider>
   );
 }

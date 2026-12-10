@@ -16,3 +16,10 @@ export const MOTIVOS_ENTRADA = [
   "Transferência",
   "Outro",
 ] as const;
+
+export const MOTIVOS_TRANSFERENCIA = [
+  "Abastecer veículo / equipe",
+  "Reorganização",
+  "Devolução ao central",
+  "Outro",
+] as const;

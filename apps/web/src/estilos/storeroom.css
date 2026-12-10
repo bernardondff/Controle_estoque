@@ -1,0 +1,242 @@
+/* Atualização Storeroom (10/12/2026): almoxarifados, aprovação, níveis, indicadores e relatórios. */
+
+/* ---------- Abas: 8 abas cabem no tablet ---------- */
+.abas ul { overflow-x: auto; scrollbar-width: none; }
+.abas ul::-webkit-scrollbar { display: none; }
+@media (max-width: 1279px) {
+  .abas a { min-width: 0; padding: 10px 12px 9px; white-space: nowrap; }
+}
+
+/* ---------- Contador (pedidos aguardando aprovação) ---------- */
+.icone-com-contador { position: relative; display: inline-flex; }
+.contador {
+  display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px;
+  background: var(--pendente); color: #fff; font-size: 12px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums;
+}
+.icone-com-contador .contador { position: absolute; top: -6px; left: calc(100% - 8px); box-shadow: 0 0 0 2px var(--fundo); }
+.barra-inf .icone-com-contador .contador { box-shadow: 0 0 0 2px #fff; }
+.lista-mais .contador { margin-left: auto; }
+
+/* ---------- Indicadores do topo ---------- */
+.indicadores { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.ind { background: var(--cartao); border: 1px solid var(--borda); border-radius: var(--raio-m); border-top: 4px solid var(--borda); min-width: 0; }
+.ind > a { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px 12px; color: inherit; text-decoration: none; }
+.ind > a:hover .ind-rot { color: var(--texto); text-decoration: underline; }
+.ind { display: flex; flex-direction: column; justify-content: center; }
+.ind > a { flex: 1; justify-content: center; }
+.ind:not(:has(a)) { padding: 10px 14px 12px; gap: 2px; }
+.ind-num { font-size: 28px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--texto); }
+.ind-rot { font-size: 14px; color: var(--texto-suave); }
+.ind-repor { border-top-color: var(--repor); }
+.ind-alerta { border-top-color: var(--critico); }
+.ind-alerta .ind-num { color: var(--zerado); }
+.ind-pendente { border-top-color: var(--pendente); }
+.ind-pendente .ind-num { color: var(--pendente); }
+
+@media (max-width: 1023px) {
+  .indicadores { gap: 8px; }
+  .ind > a, .ind:not(:has(a)) { padding: 8px 10px 10px; }
+  .ind-num { font-size: 24px; }
+  .ind-rot { font-size: 13px; line-height: 1.25; }
+}
+@media (max-width: 639px) {
+  /* celular: os 5 numa faixa que rola para o lado, sem empurrar a lista para baixo */
+  .indicadores { display: flex; overflow-x: auto; gap: 8px; margin: 0 -12px 12px; padding: 0 12px 2px; scroll-snap-type: x proximity; scrollbar-width: none; }
+  .indicadores::-webkit-scrollbar { display: none; }
+  .ind { flex: 0 0 132px; scroll-snap-align: start; }
+  .ind > a, .ind:not(:has(a)) { padding: 8px 12px 10px; }
+  .ind-num { font-size: 22px; }
+  .ind-rot { font-size: 13px; line-height: 1.25; }
+}
+
+/* ---------- Lista de estoque ---------- */
+.filtro-almox { display: inline-flex; align-items: center; gap: 6px; color: var(--marca-marinho); }
+.filtro-almox select { min-height: 40px; padding-top: 0; padding-bottom: 0; max-width: 240px; }
+.card-pilula { display: flex; flex-wrap: wrap; gap: 4px; }
+.t-pilulas { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.t-reservado { color: var(--texto-suave); font-weight: 400; font-size: 13px; }
+.saldo small + small { margin-top: 0; }
+.p-aprovacao { white-space: nowrap; }
+@media (max-width: 639px) {
+  .estoque-acoes { flex-wrap: wrap; }
+  .estoque-acoes .filtros { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .filtro-almox { flex: 1; min-width: 0; }
+  .filtro-almox select { max-width: none; flex: 1; min-height: var(--toque); }
+}
+
+/* ---------- Ficha: saldo por almoxarifado e níveis ---------- */
+.numeros .n-niveis { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.saldos-locais { list-style: none; margin: -4px 0 0; padding: 0; background: var(--cartao); border: 1px solid var(--borda); border-radius: var(--raio-m); }
+.saldos-locais li { display: flex; align-items: baseline; gap: 8px; padding: 8px 16px; font-size: 15px; }
+.saldos-locais li + li { border-top: 1px solid var(--borda); }
+.saldos-locais li > span { flex: 1; min-width: 0; color: var(--texto-suave); }
+.saldos-locais b { font-variant-numeric: tabular-nums; font-size: 17px; }
+.saldos-locais .reservado { color: #0B4A75; font-size: 13px; }
+
+/* ---------- Formulário: 4 operações, almoxarifado, aprovação ---------- */
+.segmento.seg-4 { grid-template-columns: repeat(4, 1fr); }
+.segmento.seg-4 button { padding: 0 4px; font-size: 15px; }
+.mov-locais { align-items: start; }
+.aviso-aprovacao {
+  display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 10px 12px; border-radius: var(--raio-p);
+  background: var(--pendente-claro); color: #0B3F63; border: 1px solid #B9D9EE; font-size: 15px;
+}
+.aviso-aprovacao svg { flex: none; margin-top: 2px; color: var(--pendente); }
+.confirmar.pendente { background: var(--marca-marinho); }
+.confirmar.pendente:hover:not(:disabled) { background: #1C1C45; }
+.mini-id-rota { display: flex; align-items: center; gap: 3px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Histórico: transferência, almoxarifado e situação do pedido ---------- */
+.t-transferencia { color: #0B4A75; }
+.hist-almox { color: var(--texto-suave); font-size: 14px; }
+.marca-pedido {
+  display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; font-size: 13px; font-weight: 500;
+  padding: 0 7px; border-radius: 4px; border: 1px solid; white-space: nowrap; vertical-align: middle;
+}
+.mp-pendente { color: #0B4A75; background: var(--pendente-claro); border-color: #B9D9EE; }
+.mp-aprovada { color: #2D5B2E; background: #E6F0E6; border-color: #C5DCC5; }
+.mp-rejeitada { color: #7A2414; background: #FBEAE7; border-color: #F0C2B8; }
+.mp-motivo { font-weight: 400; white-space: normal; }
+.mov-original dd .marca-pedido { margin-left: 0; }
+.mov-decisao { color: var(--texto-suave); }
+
+/* ---------- Aba Aprovações ---------- */
+.tela-topo-linha { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.fila-aprov { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.pedido {
+  display: grid; grid-template-columns: 120px minmax(200px, 1.4fr) minmax(160px, 1fr) minmax(140px, 1fr) auto;
+  gap: 12px 16px; align-items: center; background: var(--cartao); border: 1px solid var(--borda);
+  border-left: 4px solid var(--pendente); border-radius: var(--raio-m); padding: 12px 16px;
+}
+.pedido-quando { display: flex; flex-direction: column; font-size: 14px; font-variant-numeric: tabular-nums; }
+.pedido-quando .suave { font-size: 13px; }
+.pedido-quem { color: var(--texto-suave); margin-top: 2px; }
+.pedido-item { display: flex; gap: 10px; align-items: center; color: inherit; text-decoration: none; min-width: 0; }
+.pedido-item > span { display: flex; flex-direction: column; min-width: 0; }
+.pedido-item b { overflow-wrap: anywhere; }
+.pedido-item:hover b { text-decoration: underline; }
+.pedido-almox { font-size: 13px; color: #0B4A75; }
+.pedido-o-que, .pedido-destino { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pedido-qtd { font-variant-numeric: tabular-nums; }
+.pedido-o-que small, .pedido-destino small { font-size: 13px; }
+.pedido-falta { color: #7A2414; font-weight: 500; }
+.pedido-decisao { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.pedido-botoes { display: flex; gap: 8px; justify-content: flex-end; }
+.pedido-botoes .btn-ler { min-height: var(--toque); }
+.pedido-aviso { display: flex; gap: 6px; align-items: center; margin: 0; font-size: 13px; color: #7A2414; max-width: 260px; }
+.pedido-rejeicao { grid-column: 1 / -1; display: grid; gap: 8px; border-top: 1px solid var(--borda); padding-top: 12px; }
+.pedido-rejeicao label { font-weight: 500; font-size: 14px; }
+.pedido-rejeicao label small { font-weight: 400; color: var(--texto-suave); margin-left: 4px; }
+
+@media (max-width: 1023px) {
+  .pedido { grid-template-columns: 1fr 1fr; }
+  .pedido-quando { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; gap: 0 6px; align-items: baseline; }
+  .pedido-quem::before { content: "· "; }
+  .pedido-item { grid-column: 1 / -1; }
+  .pedido-decisao { grid-column: 1 / -1; align-items: stretch; }
+  .pedido-botoes .btn-ler { flex: 1; justify-content: center; }
+  .pedido-aviso { max-width: none; }
+}
+@media (max-width: 639px) {
+  .pedido { grid-template-columns: 1fr; padding: 12px; }
+}
+
+/* ---------- Relatórios ---------- */
+.relatorios { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.rel-bloco { background: var(--cartao); border: 1px solid var(--borda); border-radius: var(--raio-m); padding: 16px; min-width: 0; }
+.rel-largo { grid-column: 1 / -1; }
+.rel-bloco > h2 { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin: 0 0 12px; font-size: 17px; font-weight: 600; color: var(--marca-marinho); }
+.rel-bloco > h2 small { font-size: 14px; font-weight: 400; color: var(--texto-suave); }
+.rel-vazio, .rel-erro { margin: 0; color: var(--texto-suave); }
+.rel-tabela .hist-item > span { display: flex; flex-direction: column; align-items: flex-start; }
+.rel-tabela .hist-item .pilula { margin-top: 4px; }
+.rel-comprar { font-size: 17px; font-variant-numeric: tabular-nums; }
+.rel-defina { font-size: 14px; white-space: nowrap; }
+
+.legenda { list-style: none; display: flex; gap: 16px; margin: 0 0 10px; padding: 0; font-size: 14px; color: var(--texto-suave); }
+.legenda li { display: inline-flex; align-items: center; gap: 6px; }
+.amostra { width: 14px; height: 10px; border-radius: 2px; display: inline-block; }
+.a-entrada, .b-entrada { background: var(--ok); }
+.a-saida, .b-saida { background: var(--critico); }
+.b-ranking { background: var(--marca-marinho); }
+
+.barras { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.barra-grupo { display: grid; grid-template-columns: minmax(70px, 34%) 1fr; gap: 10px; align-items: center; }
+.barras-pares .barra-grupo { grid-template-columns: 70px 1fr; }
+.barra-rotulo { font-size: 14px; color: var(--texto); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.barra-rotulo a { color: inherit; text-decoration: none; }
+.barra-rotulo a:hover { text-decoration: underline; }
+.barra-par { display: grid; gap: 2px; }
+/* A trilha reserva à direita o espaço do número; a barra a 100% termina antes dele. */
+.barra-linha { display: flex; align-items: center; gap: 6px; padding-right: 3.2em; min-width: 0; }
+.barra { flex: none; height: 14px; border-radius: 0 4px 4px 0; }
+.barras-ranking .barra { height: 18px; }
+.barra-valor { flex: none; font-size: 13px; font-weight: 500; color: var(--texto); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 1023px) {
+  .relatorios { grid-template-columns: 1fr; }
+}
+@media (max-width: 639px) {
+  .rel-bloco { padding: 12px; }
+  .barras-ranking { gap: 10px; }
+  .barras-ranking .barra-grupo { grid-template-columns: 1fr; gap: 2px; }
+  .barras-ranking .barra-rotulo { white-space: normal; }
+  /* celular: Item, Saldo e Comprar; níveis e saídas ficam na ficha */
+  .rel-tabela th:nth-child(3), .rel-tabela td:nth-child(3),
+  .rel-tabela th:nth-child(4), .rel-tabela td:nth-child(4) { display: none; }
+  .rel-defina { white-space: normal; }
+}
+
+/* ---------- Almoxarifados ---------- */
+.almox-novo { display: flex; align-items: flex-end; gap: 10px; margin: 0 0 16px; max-width: 640px; }
+.almox-novo .campo-f { flex: 1; }
+.almox-novo .btn-ler { min-height: var(--toque); }
+.almox-lista { list-style: none; margin: 0; padding: 0; max-width: 900px; background: var(--cartao); border: 1px solid var(--borda); border-radius: var(--raio-m); }
+.almox { display: grid; grid-template-columns: 1fr auto auto; gap: 8px 16px; align-items: center; padding: 12px 16px; }
+.almox + .almox { border-top: 1px solid var(--borda); }
+.almox.inativo .almox-nome b, .almox.inativo .almox-num { color: var(--texto-suave); }
+.almox-nome { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; }
+.almox-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.almox-num b { font-size: 20px; }
+.almox-num small { color: #0B4A75; }
+.almox-acoes { display: flex; align-items: center; gap: 8px; }
+.almox-acoes .btn-ler { min-height: var(--toque); }
+.almox-editar { grid-column: 1 / -1; display: flex; gap: 8px; }
+.almox-editar .inp { flex: 1; }
+.btn-icone {
+  display: grid; place-items: center; width: var(--toque); height: var(--toque); border: 1px solid #C9D0D9; border-radius: var(--raio-p);
+  background: #fff; color: var(--marca-marinho); cursor: pointer;
+}
+.btn-icone:hover { background: #F4F7FA; }
+.p-inativo { background: var(--fundo); color: var(--texto-suave); border: 1px solid var(--borda); }
+@media (max-width: 639px) {
+  .almox-novo { flex-direction: column; align-items: stretch; }
+  .almox { grid-template-columns: 1fr auto; }
+  .almox-acoes { grid-column: 1 / -1; }
+  .almox-acoes .link { margin-right: auto; }
+  .almox-editar { flex-wrap: wrap; }
+}
+
+/* ---------- Cadastro: três níveis e aprovação ---------- */
+.cad-bloco h2 small { font-weight: 400; }
+.cad-niveis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 16px; align-items: start; }
+.cad-niveis .stepper { width: 100%; max-width: 220px; }
+/* rótulo, stepper e erro em linhas comuns: os steppers ficam alinhados mesmo com dicas de alturas diferentes */
+.cad-niveis > .campo-f { display: grid; grid-template-rows: subgrid; grid-row: span 3; align-content: start; }
+.cad-niveis > .campo-f > label { align-self: end; }
+.cad-niveis label small { display: block; }
+.cad-caixa {
+  display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--borda); border-radius: var(--raio-p);
+  background: #FAFBFC; cursor: pointer;
+}
+.cad-caixa:has(input:checked) { border-color: #B9D9EE; background: var(--pendente-claro); }
+.cad-caixa input { width: 22px; height: 22px; margin: 1px 0 0; flex: none; accent-color: var(--marca-marinho); }
+.cad-caixa > span { display: flex; flex-direction: column; gap: 2px; }
+.cad-caixa b { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; color: var(--marca-marinho); }
+.cad-caixa small { font-size: 14px; color: var(--texto-suave); }
+@media (max-width: 767px) {
+  .cad-niveis { grid-template-columns: 1fr; gap: 14px; }
+  .cad-niveis > .campo-f { display: flex; grid-row: auto; }
+}
+.niveis-parte { white-space: nowrap; }
+.pedido-item .mini, .rel-tabela .mini { width: 52px; height: 39px; flex: none; object-fit: cover; border-radius: 4px; display: block; background: #E9EDF2; }

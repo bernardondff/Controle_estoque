@@ -1,11 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { CircleCheck, CircleX, TriangleAlert, X } from "lucide-react";
+import { CircleCheck, CircleX, Hourglass, TriangleAlert, X } from "lucide-react";
 
 /*
  * Avisos temporários (toasts): sucesso da gravação e alerta de estoque crítico (CLAUDE.md §8).
  * Anunciados ao leitor de tela pela região aria-live.
  */
-export type TipoAviso = "sucesso" | "critico" | "zerado" | "erro";
+export type TipoAviso = "sucesso" | "critico" | "zerado" | "repor" | "pendente" | "erro";
 
 interface Aviso {
   id: number;
@@ -14,8 +14,8 @@ interface Aviso {
   texto?: string;
 }
 
-const DURACAO_MS: Record<TipoAviso, number> = { sucesso: 5000, critico: 9000, zerado: 9000, erro: 8000 };
-const ICONE = { sucesso: CircleCheck, critico: TriangleAlert, zerado: TriangleAlert, erro: CircleX };
+const DURACAO_MS: Record<TipoAviso, number> = { sucesso: 5000, critico: 9000, zerado: 9000, repor: 8000, pendente: 7000, erro: 8000 };
+const ICONE = { sucesso: CircleCheck, critico: TriangleAlert, zerado: TriangleAlert, repor: TriangleAlert, pendente: Hourglass, erro: CircleX };
 
 const Contexto = createContext<(a: Omit<Aviso, "id">) => void>(() => {});
 export const useAvisar = () => useContext(Contexto);
@@ -67,4 +67,20 @@ function CartaoAviso({ aviso, aoFechar }: { aviso: Aviso; aoFechar: (id: number)
       </button>
     </div>
   );
+}
+
+/** Aviso de estoque depois de uma movimentação que alterou o saldo (RF09: inclui o ponto de reposição). */
+export function avisarNivel(
+  avisar: (a: Omit<Aviso, "id">) => void,
+  alerta: "critico" | "zerado" | "repor" | undefined,
+  item: { nome: string; estoqueMinimo: number; pontoReposicao: number },
+  saldo: number,
+) {
+  if (alerta === "zerado") {
+    avisar({ tipo: "zerado", titulo: "Estoque zerado", texto: `${item.nome} ficou sem saldo. Providencie reposição.` });
+  } else if (alerta === "critico") {
+    avisar({ tipo: "critico", titulo: "Estoque crítico", texto: `${item.nome} está com ${saldo} (mínimo ${item.estoqueMinimo}). Providencie reposição.` });
+  } else if (alerta === "repor") {
+    avisar({ tipo: "repor", titulo: "Ponto de reposição", texto: `${item.nome} está com ${saldo} (repor em ${item.pontoReposicao}). Inclua na próxima compra.` });
+  }
 }

@@ -4,9 +4,10 @@ import { ArrowLeftRight, ChevronRight, Download, RefreshCw, SearchX, SlidersHori
 import { useConsulta } from "../hooks/useConsulta";
 import { EstadoVazio } from "../componentes/EstadoVazio";
 import { FotoItem } from "../componentes/FotoItem";
-import { TIPO, Tipo, variacao } from "../componentes/HistoricoItem";
+import { ehTransferencia, MarcaPedido, rotaAlmox, TIPO, Tipo, valeu, variacao } from "../componentes/HistoricoItem";
+import { useAlmoxarifados } from "../indicadores";
 import { DetalheMovimentacao } from "../componentes/DetalheMovimentacao";
-import type { LinhaHistorico, PaginaHistorico, TipoMovimentacao } from "../tipos";
+import type { Almoxarifado, LinhaHistorico, PaginaHistorico, SituacaoPedido, TipoMovimentacao } from "../tipos";
 import { diaEmSaoPaulo, diaParaTexto, formatarHora, formatarSoData, rotuloDoDia, somarDias } from "../util/formato";
 
 /*
@@ -24,7 +25,12 @@ const PERIODOS: { valor: Periodo; rotulo: string }[] = [
   { valor: "tudo", rotulo: "Tudo" },
   { valor: "datas", rotulo: "Escolher datas" },
 ];
-const TIPOS: TipoMovimentacao[] = ["SAIDA", "ENTRADA", "INVENTARIO", "ESTORNO"];
+const TIPOS: TipoMovimentacao[] = ["SAIDA", "ENTRADA", "TRANSFERENCIA", "INVENTARIO", "ESTORNO"];
+const SITUACOES: { valor: SituacaoPedido; rotulo: string }[] = [
+  { valor: "pendente", rotulo: "Aguardando" },
+  { valor: "aprovada", rotulo: "Aprovadas" },
+  { valor: "rejeitada", rotulo: "Rejeitadas" },
+];
 const CAMPOS_TEXTO = ["item", "estacao", "os", "usuario"] as const;
 
 interface Filtros {
@@ -32,6 +38,8 @@ interface Filtros {
   de: string;
   ate: string;
   tipo: TipoMovimentacao | "";
+  almoxarifado: string;
+  situacao: SituacaoPedido | "";
   item: string;
   estacao: string;
   os: string;
@@ -46,6 +54,8 @@ function lerFiltros(p: URLSearchParams): Filtros {
     de: p.get("de") ?? "",
     ate: p.get("ate") ?? "",
     tipo: tipo && TIPOS.includes(tipo) ? tipo : "",
+    almoxarifado: p.get("almoxarifado") ?? "",
+    situacao: SITUACOES.find((x) => x.valor === p.get("situacao"))?.valor ?? "",
     item: p.get("item") ?? "",
     estacao: p.get("estacao") ?? "",
     os: p.get("os") ?? "",
@@ -70,6 +80,8 @@ function consultaDaApi(f: Filtros): URLSearchParams {
   if (de) q.set("de", de);
   if (ate) q.set("ate", ate);
   if (f.tipo) q.set("tipo", f.tipo);
+  if (f.almoxarifado) q.set("almoxarifado", f.almoxarifado);
+  if (f.situacao) q.set("situacao", f.situacao);
   for (const c of CAMPOS_TEXTO) if (f[c].trim()) q.set(c, f[c].trim());
   return q;
 }
@@ -94,6 +106,7 @@ export function Movimentacoes() {
   const caminho = datasInvalidas ? null : `/movimentacoes?${consulta}${consulta ? "&" : ""}porPagina=${POR_PAGINA * paginas}`;
   const { dados, erro, carregando, recarregar } = useConsulta<PaginaHistorico>(caminho, 8000);
   const usuarios = useConsulta<{ id: string; nome: string }[]>("/movimentacoes/usuarios", 0).dados ?? [];
+  const almoxarifados = useAlmoxarifados().lista ?? [];
 
   const [painelAberto, setPainelAberto] = useState(false);
   const [detalhe, setDetalhe] = useState<LinhaHistorico | null>(null);
@@ -121,7 +134,7 @@ export function Movimentacoes() {
     setParams(new URLSearchParams({ periodo: "7d" }), { replace: true });
   }
 
-  const ativos = filtrosAtivos(f, usuarios);
+  const ativos = filtrosAtivos(f, usuarios, almoxarifados);
   // "Limpar filtros" só aparece quando algo difere do padrão (últimos 7 dias, sem outros filtros).
   const noPadrao = f.periodo === "7d" && ativos.length === 1;
   const exportar = `/api/exportar/movimentacoes.csv${consulta ? `?${consulta}` : ""}`;
@@ -150,7 +163,7 @@ export function Movimentacoes() {
       </div>
 
       <section className="hist-filtros" aria-label="Filtros">
-        <CamposFiltro f={f} usuarios={usuarios} alterar={alterar} escolherPeriodo={escolherPeriodo} />
+        <CamposFiltro f={f} usuarios={usuarios} almoxarifados={almoxarifados} alterar={alterar} escolherPeriodo={escolherPeriodo} />
         {!noPadrao && ativos.length > 0 && (
           <button type="button" className="link hist-limpar" onClick={limpar}>Limpar filtros</button>
         )}
@@ -192,7 +205,7 @@ export function Movimentacoes() {
           </EstadoVazio>
         ) : (
           <EstadoVazio icone={ArrowLeftRight} titulo="Nenhuma movimentação registrada ainda">
-            Entradas, saídas e inventários feitos na ficha do item aparecem aqui.
+            Entradas, saídas, transferências e inventários feitos na ficha do item aparecem aqui.
           </EstadoVazio>
         )
       ) : (
@@ -221,7 +234,7 @@ export function Movimentacoes() {
 
       {painelAberto && (
         <PainelFiltros total={dados?.total} aoFechar={() => setPainelAberto(false)} aoLimpar={limpar} temFiltro={!noPadrao && ativos.length > 0}>
-          <CamposFiltro f={f} usuarios={usuarios} alterar={alterar} escolherPeriodo={escolherPeriodo} />
+          <CamposFiltro f={f} usuarios={usuarios} almoxarifados={almoxarifados} alterar={alterar} escolherPeriodo={escolherPeriodo} />
         </PainelFiltros>
       )}
     </>
@@ -233,11 +246,12 @@ export function Movimentacoes() {
 interface PropsCampos {
   f: Filtros;
   usuarios: { id: string; nome: string }[];
+  almoxarifados: Almoxarifado[];
   alterar: (m: Partial<Record<keyof Filtros, string>>) => void;
   escolherPeriodo: (p: Periodo) => void;
 }
 
-function CamposFiltro({ f, usuarios, alterar, escolherPeriodo }: PropsCampos) {
+function CamposFiltro({ f, usuarios, almoxarifados, alterar, escolherPeriodo }: PropsCampos) {
   const id = useId();
   const hoje = diaEmSaoPaulo();
   return (
@@ -280,10 +294,31 @@ function CamposFiltro({ f, usuarios, alterar, escolherPeriodo }: PropsCampos) {
         </div>
       </fieldset>
 
+      <fieldset className="hist-grupo">
+        <legend>Aprovação</legend>
+        <div className="chips">
+          <button type="button" className="chip" aria-pressed={!f.situacao} onClick={() => alterar({ situacao: "" })}>Todas</button>
+          {SITUACOES.map((x) => (
+            <button key={x.valor} type="button" className="chip" aria-pressed={f.situacao === x.valor} onClick={() => alterar({ situacao: x.valor })}>
+              {x.rotulo}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
       <div className="hist-textos">
         <CampoTexto rotulo="Item" dica="Nome ou código ALM" valor={f.item} aoMudar={(v) => alterar({ item: v })} />
         <CampoTexto rotulo="Estação / cliente" dica="Código ou nome" valor={f.estacao} aoMudar={(v) => alterar({ estacao: v })} />
         <CampoTexto rotulo="Nº da OS ou NF" valor={f.os} aoMudar={(v) => alterar({ os: v })} />
+        {almoxarifados.length > 1 && (
+          <div className="campo-f">
+            <label htmlFor={`${id}-almox`}>Almoxarifado</label>
+            <select id={`${id}-almox`} className="inp" value={f.almoxarifado} onChange={(e) => alterar({ almoxarifado: e.target.value })}>
+              <option value="">Todos</option>
+              {almoxarifados.map((a) => <option key={a.id} value={a.id}>{a.nome}{a.ativo ? "" : " (desativado)"}</option>)}
+            </select>
+          </div>
+        )}
         <div className="campo-f">
           <label htmlFor={`${id}-usuario`}>Usuário</label>
           <select id={`${id}-usuario`} className="inp" value={f.usuario} onChange={(e) => alterar({ usuario: e.target.value })}>
@@ -316,7 +351,7 @@ function CampoTexto({ rotulo, dica, valor, aoMudar }: { rotulo: string; dica?: s
   );
 }
 
-function filtrosAtivos(f: Filtros, usuarios: { id: string; nome: string }[]) {
+function filtrosAtivos(f: Filtros, usuarios: { id: string; nome: string }[], almoxarifados: Almoxarifado[]) {
   const lista: { chave: string; rotulo: string; remover: Partial<Record<keyof Filtros, string>> }[] = [];
   if (f.periodo !== "tudo") {
     const { de, ate } = intervalo(f);
@@ -326,6 +361,11 @@ function filtrosAtivos(f: Filtros, usuarios: { id: string; nome: string }[]) {
     lista.push({ chave: "periodo", rotulo, remover: { periodo: "tudo", de: "", ate: "" } });
   }
   if (f.tipo) lista.push({ chave: "tipo", rotulo: TIPO[f.tipo].rotulo, remover: { tipo: "" } });
+  if (f.situacao) lista.push({ chave: "situacao", rotulo: SITUACOES.find((x) => x.valor === f.situacao)!.rotulo, remover: { situacao: "" } });
+  if (f.almoxarifado) {
+    const nome = almoxarifados.find((a) => a.id === f.almoxarifado)?.nome ?? f.almoxarifado;
+    lista.push({ chave: "almoxarifado", rotulo: nome, remover: { almoxarifado: "" } });
+  }
   if (f.item) lista.push({ chave: "item", rotulo: f.item, remover: { item: "" } });
   if (f.estacao) lista.push({ chave: "estacao", rotulo: f.estacao, remover: { estacao: "" } });
   if (f.os) lista.push({ chave: "os", rotulo: f.os, remover: { os: "" } });
@@ -366,6 +406,11 @@ function PainelFiltros({ total, temFiltro, aoFechar, aoLimpar, children }: {
 
 /** Quantidade como o almoxarife lê: −2 saiu, +5 entrou, =7 contado (com a diferença). */
 function Quantidade({ m }: { m: LinhaHistorico }) {
+  if (!valeu(m)) {
+    // Pedido aguardando ou rejeitado: mostra o que foi pedido, sem efeito no saldo.
+    return <span className="hist-qtd suave">{m.tipo === "INVENTARIO" ? `=${m.quantidade}` : m.quantidade}</span>;
+  }
+  if (ehTransferencia(m)) return <span className="hist-qtd">{m.quantidade} un.</span>;
   if (m.tipo === "INVENTARIO") {
     const d = m.saldoPosterior - m.saldoAnterior;
     return (
@@ -380,6 +425,7 @@ function Quantidade({ m }: { m: LinhaHistorico }) {
 }
 
 function Saldo({ m }: { m: LinhaHistorico }) {
+  if (!valeu(m)) return <span className="hist-saldo suave">—</span>;
   return (
     <span className="hist-saldo" aria-label={`Saldo de ${m.saldoAnterior} para ${m.saldoPosterior}`}>
       {m.saldoAnterior} → <b>{m.saldoPosterior}</b>
@@ -390,6 +436,9 @@ function Saldo({ m }: { m: LinhaHistorico }) {
 function Observacao({ m }: { m: LinhaHistorico }) {
   return m.observacao ? <span className="hist-obs">{m.observacao}</span> : null;
 }
+
+/** No celular, só mostra o almoxarifado quando não é o central (o caso comum). */
+const almoxDiferenteDoCentral = (m: LinhaHistorico) => m.almoxarifado.id !== "central";
 
 /** Clique na linha abre o detalhe, menos quando foi num link ou botão dentro dela. */
 const cliqueNaLinha = (abrir: () => void) => (e: React.MouseEvent) => {
@@ -407,6 +456,7 @@ function TabelaHistorico({ linhas, aoAbrir }: { linhas: LinhaHistorico[]; aoAbri
             <th scope="col">Item</th>
             <th scope="col" className="num">Qtd.</th>
             <th scope="col" className="num">Saldo</th>
+            <th scope="col" className="col-desk">Almoxarifado</th>
             <th scope="col" className="col-desk">Estação / origem</th>
             <th scope="col" className="col-desk">OS / NF</th>
             <th scope="col">Motivo<span className="so-tablet"> e destino</span></th>
@@ -418,12 +468,12 @@ function TabelaHistorico({ linhas, aoAbrir }: { linhas: LinhaHistorico[]; aoAbri
           {linhas.map((m) => {
             const destino = [m.estacao, m.os].filter(Boolean).join(" · ");
             return (
-              <tr key={m.id} className={`hist-linha${m.estornada ? " estornada" : ""}`} onClick={cliqueNaLinha(() => aoAbrir(m))}>
+              <tr key={m.id} className={`hist-linha${m.estornada || m.situacao === "rejeitada" ? " estornada" : ""}`} onClick={cliqueNaLinha(() => aoAbrir(m))}>
                 <td className="hist-quando">
                   {formatarSoData(m.dataHora)}
                   <small>{formatarHora(m.dataHora)}<span className="so-tablet"> · {m.usuario.nome}</span></small>
                 </td>
-                <td className="col-desk"><Tipo m={m} /></td>
+                <td className="col-desk"><Tipo m={m} /><MarcaPedido m={m} /></td>
                 <td>
                   <Link to={`/itens/${m.item.codigo}`} className="hist-item">
                     <FotoItem src={m.item.foto} className="mini" />
@@ -431,11 +481,13 @@ function TabelaHistorico({ linhas, aoAbrir }: { linhas: LinhaHistorico[]; aoAbri
                       <b>{m.item.nome}</b>
                       <span className="cod">{m.item.codigo}</span>
                       {m.estornada && <span className="marca-estornada">estornada</span>}
+                      <span className="so-tablet"><MarcaPedido m={m} /></span>
                     </span>
                   </Link>
                 </td>
                 <td className="num"><Quantidade m={m} /></td>
                 <td className="num"><Saldo m={m} /></td>
+                <td className="col-desk hist-almox">{rotaAlmox(m)}</td>
                 <td className="col-desk">{m.estacao ?? <span className="suave">—</span>}</td>
                 <td className="col-desk hist-os">{m.os ?? <span className="suave">—</span>}</td>
                 <td>
@@ -475,17 +527,18 @@ function ListaHistorico({ linhas, aoAbrir }: { linhas: LinhaHistorico[]; aoAbrir
           <h2 className="hist-dia">{g.rotulo}</h2>
           <ul>
             {g.itens.map((m) => (
-              <li key={m.id} className={m.estornada ? "estornada" : undefined}>
+              <li key={m.id} className={m.estornada || m.situacao === "rejeitada" ? "estornada" : undefined}>
                 <button type="button" className="hist-cartao" onClick={() => aoAbrir(m)}>
                   <FotoItem src={m.item.foto} className="hist-cartao-foto" />
                   <span className="hist-cartao-nome">
                     <b>{m.item.nome}</b>
                     <span className="cod">{m.item.codigo}</span>
                     {m.estornada && <span className="marca-estornada">estornada</span>}
+                    <MarcaPedido m={m} />
                   </span>
                   <span className="hist-cartao-qtd"><Quantidade m={m} /></span>
                   <span className="hist-cartao-meta">
-                    {[TIPO[m.tipo].rotulo, m.estacao, m.os, formatarHora(m.dataHora), m.usuario.nome].filter(Boolean).join(" · ")}
+                    {[TIPO[m.tipo].rotulo, ehTransferencia(m) || almoxDiferenteDoCentral(m) ? rotaAlmox(m) : null, m.estacao, m.os, formatarHora(m.dataHora), m.usuario.nome].filter(Boolean).join(" · ")}
                     {m.tipo !== "INVENTARIO" && m.motivo && <span className="hist-cartao-motivo">{m.motivo}</span>}
                     <Observacao m={m} />
                   </span>

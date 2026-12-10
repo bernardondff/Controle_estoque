@@ -16,6 +16,7 @@ import "./estilos/historico.css";
 import "./estilos/cadastro.css";
 import "./estilos/etiquetas.css";
 import "./estilos/os.css";
+import "./estilos/storeroom.css";
 import { SessaoProvider } from "./sessao";
 import { BarraInferiorProvider } from "./barraInferior";
 import { OSAtivaProvider } from "./osAtiva";

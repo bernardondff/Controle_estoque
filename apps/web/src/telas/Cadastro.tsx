@@ -2,7 +2,7 @@ import { useEffect, useId, useState, type FormEvent, type ReactNode } from "reac
 import { Link, NavLink, useLocation, useNavigate, useParams } from "react-router";
 import {
   ArchiveRestore, ArchiveX, Check, ChevronLeft, ClipboardCheck, Lock, Minus, PackageSearch, Plus, Printer,
-  RefreshCw, Search, SquarePlus, TriangleAlert,
+  RefreshCw, Search, ShieldCheck, SquarePlus, TriangleAlert,
 } from "lucide-react";
 import { api, ErroApi } from "../api";
 import { useAvisar } from "../avisos";
@@ -162,11 +162,14 @@ interface Campos {
   categoria: "EST" | "MNT";
   etiquetaMnt: string;
   estoqueMinimo: number;
+  pontoReposicao: number;
+  estoqueMaximo: number;
+  exigeAprovacao: boolean;
   local: string;
 }
 type Erros = Partial<Record<keyof Campos | "geral", string>>;
 
-const VAZIO: Campos = { nome: "", descricao: "", categoria: "EST", etiquetaMnt: "", estoqueMinimo: 0, local: "" };
+const VAZIO: Campos = { nome: "", descricao: "", categoria: "EST", etiquetaMnt: "", estoqueMinimo: 0, pontoReposicao: 0, estoqueMaximo: 0, exigeAprovacao: false, local: "" };
 
 const camposDaFicha = (it: FichaItem["item"]): Campos => ({
   nome: it.nome,
@@ -174,6 +177,9 @@ const camposDaFicha = (it: FichaItem["item"]): Campos => ({
   categoria: it.categoria,
   etiquetaMnt: it.etiquetaMnt ?? "",
   estoqueMinimo: it.estoqueMinimo,
+  pontoReposicao: it.pontoReposicao,
+  estoqueMaximo: it.estoqueMaximo,
+  exigeAprovacao: it.exigeAprovacao,
   local: it.local ?? "",
 });
 
@@ -184,6 +190,9 @@ function corpoParaApi(c: Campos) {
     categoria: c.categoria,
     etiquetaMnt: c.categoria === "MNT" ? c.etiquetaMnt : null,
     estoqueMinimo: c.categoria === "EST" ? c.estoqueMinimo : 0,
+    pontoReposicao: c.categoria === "EST" ? c.pontoReposicao : 0,
+    estoqueMaximo: c.categoria === "EST" ? c.estoqueMaximo : 0,
+    exigeAprovacao: c.categoria === "EST" ? c.exigeAprovacao : false,
     local: c.categoria === "EST" ? c.local : null,
   };
 }
@@ -191,9 +200,17 @@ function corpoParaApi(c: Campos) {
 function validar(c: Campos): Erros {
   const e: Erros = {};
   if (c.nome.trim().length < 2) e.nome = "Informe o nome do item (pelo menos 2 caracteres).";
-  if (c.categoria === "EST" && (!Number.isInteger(c.estoqueMinimo) || c.estoqueMinimo < 0)) {
-    e.estoqueMinimo = "Estoque mínimo deve ser um número inteiro, 0 ou mais.";
+  if (c.categoria !== "EST") return e;
+  const rotulos = { estoqueMinimo: "Estoque mínimo", pontoReposicao: "Ponto de reposição", estoqueMaximo: "Estoque máximo" } as const;
+  for (const [campo, rotulo] of Object.entries(rotulos) as [keyof typeof rotulos, string][]) {
+    if (!Number.isInteger(c[campo]) || c[campo] < 0) e[campo] = `${rotulo} deve ser um número inteiro, 0 ou mais.`;
   }
+  if (Object.keys(e).length) return e;
+  // RN17: mínimo ≤ reposição ≤ máximo, comparando só os definidos (0 = não definido).
+  const { estoqueMinimo: min, pontoReposicao: rep, estoqueMaximo: max } = c;
+  if (min > 0 && rep > 0 && rep < min) e.pontoReposicao = `O ponto de reposição (${rep}) não pode ser menor que o mínimo (${min}).`;
+  else if (rep > 0 && max > 0 && max < rep) e.estoqueMaximo = `O máximo (${max}) não pode ser menor que o ponto de reposição (${rep}).`;
+  else if (min > 0 && max > 0 && max < min) e.estoqueMaximo = `O máximo (${max}) não pode ser menor que o mínimo (${min}).`;
   return e;
 }
 
@@ -546,10 +563,9 @@ function BlocoCategoria({ campos, setCampos, travada, erro }: PropsBloco & { tra
 
 function BlocoEstoque(props: PropsBloco) {
   const campo = useCampo(props);
-  const minimo = campo("estoqueMinimo");
   const local = campo("local");
   const etiqueta = campo("etiquetaMnt");
-  const valorMinimo = props.campos.estoqueMinimo;
+  const aprovacaoId = useId();
 
   if (props.campos.categoria === "MNT") {
     return (
@@ -568,37 +584,58 @@ function BlocoEstoque(props: PropsBloco) {
 
   return (
     <section className="cad-bloco" aria-labelledby="est-titulo">
-      <h2 id="est-titulo">Estoque</h2>
-      <div className="cad-duas">
-        <div className="campo-f">
-          <label htmlFor={minimo.id}>Estoque mínimo <small>alerta de crítico quando o saldo chegar a este número</small></label>
-          <div className={`stepper${minimo["aria-invalid"] ? " invalido" : ""}`}>
-            <button type="button" aria-label="Diminuir estoque mínimo" disabled={valorMinimo <= 0}
-              onClick={() => minimo.mudar(Math.max(0, (Number.isFinite(valorMinimo) ? valorMinimo : 0) - 1))}>
-              <Minus size={22} aria-hidden />
-            </button>
-            <input id={minimo.id} inputMode="numeric" pattern="[0-9]*" autoComplete="off"
-              aria-invalid={minimo["aria-invalid"]} aria-describedby={minimo["aria-describedby"]}
-              value={Number.isFinite(valorMinimo) ? valorMinimo : ""}
-              onChange={(e) => { const v = e.target.value.replace(/\D/g, ""); minimo.mudar(v === "" ? NaN : Math.min(100000, Number(v))); }}
-              onBlur={() => !Number.isFinite(valorMinimo) && minimo.mudar(0)} />
-            <button type="button" aria-label="Aumentar estoque mínimo"
-              onClick={() => minimo.mudar((Number.isFinite(valorMinimo) ? valorMinimo : 0) + 1)}>
-              <Plus size={22} aria-hidden />
-            </button>
-          </div>
-          {minimo.erro}
-        </div>
-        <div className="campo-f">
-          <label htmlFor={local.id}>Local <small>prateleira ou posição</small></label>
-          <input id={local.id} className="inp" autoComplete="off" maxLength={80} value={local.valor as string}
-            placeholder="Ex.: Prateleira A, nível 2"
-            aria-invalid={local["aria-invalid"]} aria-describedby={local["aria-describedby"]}
-            onChange={(e) => local.mudar(e.target.value)} />
-          {local.erro}
-        </div>
+      <h2 id="est-titulo">Estoque <small>0 = não definido</small></h2>
+      <div className="cad-niveis">
+        <CampoNivel {...props} nome="estoqueMinimo" rotulo="Estoque mínimo" dica="crítico quando o saldo chegar aqui" />
+        <CampoNivel {...props} nome="pontoReposicao" rotulo="Ponto de reposição" dica="hora de pedir mais" />
+        <CampoNivel {...props} nome="estoqueMaximo" rotulo="Estoque máximo" dica="a compra sugerida completa até aqui" />
       </div>
+      <div className="campo-f cad-campo-curto">
+        <label htmlFor={local.id}>Local <small>prateleira ou posição</small></label>
+        <input id={local.id} className="inp" autoComplete="off" maxLength={80} value={local.valor as string}
+          placeholder="Ex.: Prateleira A, nível 2"
+          aria-invalid={local["aria-invalid"]} aria-describedby={local["aria-describedby"]}
+          onChange={(e) => local.mudar(e.target.value)} />
+        {local.erro}
+      </div>
+      <label className="cad-caixa" htmlFor={aprovacaoId}>
+        <input id={aprovacaoId} type="checkbox" checked={props.campos.exigeAprovacao}
+          onChange={(e) => { const v = e.target.checked; props.setCampos((c) => ({ ...c, exigeAprovacao: v })); }} />
+        <span>
+          <b><ShieldCheck size={18} aria-hidden /> Saída e transferência exigem aprovação</b>
+          <small>O pedido do Operador fica reservado até um Administrador aprovar. Inventário de Operador sempre passa por aprovação.</small>
+        </span>
+      </label>
     </section>
+  );
+}
+
+type CampoNumerico = "estoqueMinimo" | "pontoReposicao" | "estoqueMaximo";
+
+function CampoNivel(props: PropsBloco & { nome: CampoNumerico; rotulo: string; dica: string }) {
+  const c = useCampo(props)(props.nome);
+  const valor = props.campos[props.nome];
+  const atual = Number.isFinite(valor) ? valor : 0;
+  const nomeMinusculo = props.rotulo.toLowerCase();
+  return (
+    <div className="campo-f">
+      <label htmlFor={c.id}>{props.rotulo} <small>{props.dica}</small></label>
+      <div className={`stepper${c["aria-invalid"] ? " invalido" : ""}`}>
+        <button type="button" aria-label={`Diminuir ${nomeMinusculo}`} disabled={atual <= 0}
+          onClick={() => c.mudar(Math.max(0, atual - 1))}>
+          <Minus size={22} aria-hidden />
+        </button>
+        <input id={c.id} inputMode="numeric" pattern="[0-9]*" autoComplete="off"
+          aria-invalid={c["aria-invalid"]} aria-describedby={c["aria-describedby"]}
+          value={Number.isFinite(valor) ? valor : ""}
+          onChange={(e) => { const v = e.target.value.replace(/\D/g, ""); c.mudar(v === "" ? NaN : Math.min(100000, Number(v))); }}
+          onBlur={() => !Number.isFinite(valor) && c.mudar(0)} />
+        <button type="button" aria-label={`Aumentar ${nomeMinusculo}`} onClick={() => c.mudar(atual + 1)}>
+          <Plus size={22} aria-hidden />
+        </button>
+      </div>
+      {c.erro}
+    </div>
   );
 }
 

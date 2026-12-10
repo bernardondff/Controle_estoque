@@ -6,7 +6,7 @@ import { useSessao } from "../sessao";
 import { useOcultarBarraInferior } from "../barraInferior";
 import { EstadoVazio } from "../componentes/EstadoVazio";
 import { Galeria } from "../componentes/Galeria";
-import { PilulaSituacao } from "../componentes/PilulaSituacao";
+import { PilulaAprovacao, PilulaSituacao } from "../componentes/PilulaSituacao";
 import { FormMovimentacao } from "../componentes/FormMovimentacao";
 import { HistoricoItem } from "../componentes/HistoricoItem";
 import type { FichaItem as Ficha } from "../tipos";
@@ -79,6 +79,7 @@ export function FichaItem() {
                 </span>
               )}
               {ehMnt ? <span className="pilula p-mnt">MNT · Oracle</span> : it.situacao && <PilulaSituacao situacao={it.situacao} />}
+              {!ehMnt && it.exigeAprovacao && <PilulaAprovacao />}
             </div>
             <p className="desc">{it.descricao ?? <span className="pendente">Descrição com modelo ainda não cadastrada</span>}</p>
           </div>
@@ -95,16 +96,44 @@ export function FichaItem() {
               <p>Este item não tem saldo nem movimentação neste sistema. Registre retiradas e devoluções no Oracle.</p>
             </div>
           ) : (
-            <dl className="numeros">
-              <div className="n-saldo"><dt>Saldo</dt><dd>{it.saldo}</dd></div>
-              <div><dt>Mínimo</dt><dd>{it.estoqueMinimo > 0 ? it.estoqueMinimo : <span className="pendente">não definido</span>}</dd></div>
-              <div><dt>Local</dt><dd>{it.local ?? <span className="pendente">não definido</span>}</dd></div>
-            </dl>
+            <>
+              <dl className="numeros">
+                <div className="n-saldo">
+                  <dt>{saldosVisiveis(it).length > 1 ? "Saldo total" : "Saldo"}</dt>
+                  <dd>{it.saldoTotal}</dd>
+                </div>
+                <div>
+                  <dt>Mínimo · repor · máximo</dt>
+                  <dd className="n-niveis">
+                    {it.estoqueMinimo || it.pontoReposicao || it.estoqueMaximo ? (
+                      <>{nivel(it.estoqueMinimo)} · {nivel(it.pontoReposicao)} · {nivel(it.estoqueMaximo)}</>
+                    ) : (
+                      <span className="pendente">não definidos</span>
+                    )}
+                  </dd>
+                </div>
+                <div><dt>Local</dt><dd>{it.local ?? <span className="pendente">não definido</span>}</dd></div>
+              </dl>
+              {(saldosVisiveis(it).length > 1 || (it.reservadoTotal ?? 0) > 0) && (
+                <ul className="saldos-locais" aria-label="Saldo por almoxarifado">
+                  {saldosVisiveis(it).map((l) => (
+                    <li key={l.almoxarifadoId}>
+                      <span>{l.nome}{!l.ativo && <small> (desativado)</small>}</span>
+                      <b>{l.saldo}</b>
+                      {l.reservado > 0 && <small className="reservado">({l.reservado} reservado)</small>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
           )}
 
           {podeMovimentar && (
             <FormMovimentacao
-              item={{ codigo: it.codigo, nome: it.nome, saldo: it.saldo ?? 0, estoqueMinimo: it.estoqueMinimo, foto: it.fotos[0]?.url ?? null }}
+              item={{
+                codigo: it.codigo, nome: it.nome, foto: it.fotos[0]?.url ?? null, estoqueMinimo: it.estoqueMinimo,
+                pontoReposicao: it.pontoReposicao, exigeAprovacao: it.exigeAprovacao, locais: it.saldosPorAlmoxarifado,
+              }}
               tipoInicial={abrirInventario ? "INVENTARIO" : "SAIDA"}
             />
           )}
@@ -149,3 +178,8 @@ function Voltar({ mnt }: { mnt: boolean }) {
     </a>
   );
 }
+
+const nivel = (n: number) => (n > 0 ? n : "—");
+
+/** Almoxarifados que valem mostrar: com saldo ou reserva (os ativos vazios ficam só no formulário). */
+const saldosVisiveis = (it: Ficha["item"]) => it.saldosPorAlmoxarifado.filter((l) => l.saldo !== 0 || l.reservado !== 0);

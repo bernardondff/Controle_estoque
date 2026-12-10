@@ -56,6 +56,9 @@ a.card:hover .card-nome { color: var(--marca-azul); }
 .p-ok { background: var(--ok); color: #fff; }
 .p-critico { background: var(--critico); color: var(--critico-texto); }
 .p-zerado { background: var(--zerado); color: #fff; }
+.p-repor { background: var(--repor); color: var(--repor-texto); }
+.p-excesso { background: var(--excesso); color: var(--excesso-texto); }
+.p-aprovacao { display: inline-flex; align-items: center; gap: 4px; background: var(--pendente-claro); color: #0B4A75; border: 1px solid #B9D9EE; padding: 1px 9px; }
 
 /* Esqueleto de carregamento */
 .esqueleto .card-foto, .esqueleto .linha { background: #E4E8ED; }

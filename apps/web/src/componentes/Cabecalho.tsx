@@ -4,10 +4,10 @@ import { CampoLeitor } from "./CampoLeitor";
 import { Relogio } from "./Relogio";
 import { SeloAlertas } from "./SeloAlertas";
 import { MenuUsuario } from "./MenuUsuario";
-import { useContagemAlertas } from "../hooks/useContagemAlertas";
+import { useIndicadores } from "../indicadores";
 
 export function Cabecalho() {
-  const alertas = useContagemAlertas();
+  const alertas = useIndicadores()?.criticosOuZerados ?? 0;
   return (
     <header className="cab">
       <div className="cab-in">
