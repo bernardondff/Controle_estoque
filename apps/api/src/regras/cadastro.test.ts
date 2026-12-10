@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ajustarPorCategoria, esquemaEdicaoItem, esquemaNovoItem, formatarCodigo, nomesParecidos } from "./cadastro.js";
+import { ajustarPorCategoria, erroDosNiveis, esquemaEdicaoItem, esquemaNovoItem, formatarCodigo, nomesParecidos } from "./cadastro.js";
 
 describe("código ALM (RN04)", () => {
   it("ALM + 6 dígitos a partir do número", () => {
@@ -17,7 +17,10 @@ describe("código ALM (RN04)", () => {
 describe("validação do cadastro", () => {
   it("limpa espaços, mantém a grafia digitada e aplica mínimo 0", () => {
     const r = esquemaNovoItem.parse({ nome: "  Sensor   diferencial ", categoria: "EST", local: "  ", descricao: "" });
-    expect(r).toEqual({ nome: "Sensor diferencial", categoria: "EST", local: null, descricao: null, estoqueMinimo: 0 });
+    expect(r).toEqual({
+      nome: "Sensor diferencial", categoria: "EST", local: null, descricao: null,
+      estoqueMinimo: 0, pontoReposicao: 0, estoqueMaximo: 0, exigeAprovacao: false,
+    });
   });
 
   it("mensagens por campo em português", () => {
@@ -34,11 +37,34 @@ describe("validação do cadastro", () => {
     expect(esquemaEdicaoItem.safeParse({}).success).toBe(false);
   });
 
-  it("MNT não tem mínimo nem local; EST não tem etiqueta MNT", () => {
-    expect(ajustarPorCategoria({ estoqueMinimo: 3, local: "A1", etiquetaMnt: "123" }, "MNT")).toEqual({
-      estoqueMinimo: 0, local: null, etiquetaMnt: "123",
+  it("MNT não tem níveis, local nem aprovação; EST não tem etiqueta MNT", () => {
+    expect(ajustarPorCategoria({ estoqueMinimo: 3, pontoReposicao: 5, exigeAprovacao: true, local: "A1", etiquetaMnt: "123" }, "MNT")).toEqual({
+      estoqueMinimo: 0, pontoReposicao: 0, estoqueMaximo: 0, exigeAprovacao: false, local: null, etiquetaMnt: "123",
     });
     expect(ajustarPorCategoria({ estoqueMinimo: 3, etiquetaMnt: "123" }, "EST")).toEqual({ estoqueMinimo: 3, etiquetaMnt: null });
+  });
+});
+
+describe("níveis de estoque (RN17)", () => {
+  const n = (estoqueMinimo: number, pontoReposicao: number, estoqueMaximo: number) => ({ estoqueMinimo, pontoReposicao, estoqueMaximo });
+
+  it("aceita mínimo ≤ reposição ≤ máximo, inclusive iguais", () => {
+    expect(erroDosNiveis(n(2, 5, 10))).toBeNull();
+    expect(erroDosNiveis(n(3, 3, 3))).toBeNull();
+  });
+  it("0 = não definido: não entra na comparação", () => {
+    expect(erroDosNiveis(n(5, 0, 0))).toBeNull();
+    expect(erroDosNiveis(n(0, 8, 2))).not.toBeNull();
+    expect(erroDosNiveis(n(4, 0, 10))).toBeNull();
+    expect(erroDosNiveis(n(0, 0, 0))).toBeNull();
+  });
+  it("recusa mínimo 5 com ponto de reposição 3 (critério de aceite)", () => {
+    expect(erroDosNiveis(n(5, 3, 0))).toMatchObject({ campo: "pontoReposicao" });
+    expect(esquemaNovoItem.safeParse({ nome: "Novo", categoria: "EST", estoqueMinimo: 5, pontoReposicao: 3 }).success).toBe(false);
+  });
+  it("recusa máximo menor que o mínimo ou que a reposição", () => {
+    expect(erroDosNiveis(n(5, 0, 4))).toMatchObject({ campo: "estoqueMaximo" });
+    expect(erroDosNiveis(n(2, 6, 5))).toMatchObject({ campo: "estoqueMaximo" });
   });
 });
 

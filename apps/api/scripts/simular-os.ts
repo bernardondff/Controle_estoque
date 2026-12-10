@@ -11,6 +11,7 @@
  */
 import { prisma } from "../src/repositorios/prisma.js";
 import { registrarMovimentacao } from "../src/servicos/movimentacoes.js";
+import { posicoes } from "../src/servicos/saldos.js";
 import type { PrioridadeOS, StatusOS } from "../src/regras/ordens.js";
 
 const HORA = 3600 * 1000;
@@ -47,7 +48,7 @@ async function limpar() {
 }
 
 async function criar(comSaidas: boolean) {
-  const responsavel = await prisma.usuario.findFirst({ where: { ativo: true }, orderBy: { criadoEm: "asc" }, select: { id: true, nome: true } });
+  const responsavel = await prisma.usuario.findFirst({ where: { ativo: true }, orderBy: { criadoEm: "asc" }, select: { id: true, nome: true, perfil: true } });
   if (!responsavel) throw new Error('Nenhum usuário no banco. Crie o administrador com "npm run criar-admin".');
 
   const agora = Date.now();
@@ -65,16 +66,18 @@ async function criar(comSaidas: boolean) {
     novas++;
   }
   console.log(`${novas} OS simuladas criadas (${OS.length - novas} já existiam). Responsável: ${responsavel.nome}.`);
-  if (comSaidas) await registrarSaidas(responsavel.id);
+  if (comSaidas) await registrarSaidas(responsavel);
 }
 
-async function registrarSaidas(usuarioId: string) {
-  // Itens de estoque com saldo, do maior saldo para o menor.
+async function registrarSaidas(usuario: { id: string; perfil: "CONSULTA" | "OPERADOR" | "ADMIN" }) {
+  // Itens de estoque com saldo disponível no almoxarifado central, do maior para o menor.
+  const pos = await posicoes();
   const itens = await prisma.item.findMany({ where: { categoria: "EST", ativo: true }, select: { codigo: true, nome: true } });
   const comSaldo: { codigo: string; nome: string; saldo: number }[] = [];
   for (const i of itens) {
-    const u = await prisma.movimentacao.findFirst({ where: { itemCodigo: i.codigo }, orderBy: { dataHora: "desc" }, select: { saldoPosterior: true } });
-    if (u && u.saldoPosterior > 0) comSaldo.push({ ...i, saldo: u.saldoPosterior });
+    const p = pos.get(i.codigo);
+    const disponivel = (p?.saldos.get("central") ?? 0) - (p?.reservados.get("central") ?? 0);
+    if (disponivel > 0) comSaldo.push({ ...i, saldo: disponivel });
   }
   comSaldo.sort((a, b) => b.saldo - a.saldo);
   if (!comSaldo.length) {
@@ -92,11 +95,11 @@ async function registrarSaidas(usuarioId: string) {
       const item = comSaldo[k++ % comSaldo.length];
       if (item.saldo < p.qtd) continue;
       const r = await registrarMovimentacao(
-        { item: item.codigo, tipo: "SAIDA", quantidade: p.qtd, estacao: o.estacao, os: o.numero, motivo: o.motivo as never, observacao: "Simulação de OS" },
-        usuarioId,
+        { item: item.codigo, tipo: "SAIDA", quantidade: p.qtd, almoxarifado: "central", destino: undefined, estacao: o.estacao, os: o.numero, motivo: o.motivo as never, observacao: "Simulação de OS" },
+        usuario,
       );
       if (r.tipo === "ok") {
-        item.saldo = r.saldo;
+        item.saldo = r.disponivel;
         feitas++;
         console.log(`  saída ${p.qtd} × ${item.nome} (${item.codigo}) → ${o.numero}`);
       }

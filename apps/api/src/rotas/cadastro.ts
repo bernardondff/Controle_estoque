@@ -64,6 +64,9 @@ rotasCadastro.patch("/itens/:codigo", admin, async (req, res) => {
         campos: { categoria: "A categoria não muda depois que o item tem movimentações." },
       });
       return;
+    case "niveis-invalidos":
+      res.status(400).json({ erro: r.mensagem, campos: { [r.campo]: r.mensagem } });
+      return;
     case "ok":
       res.json(await fichaDoItem(codigo));
   }

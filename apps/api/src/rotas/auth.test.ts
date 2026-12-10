@@ -125,7 +125,7 @@ describe("usuários (Administrador)", () => {
 
   it("trocar o perfil vale na hora", async () => {
     const { id, cookie } = await usuarioPronto("Hugo Teste", "6003");
-    const mov = { item: "ALM000301", tipo: "INVENTARIO", quantidade: 2 };
+    const mov = { item: "ALM000301", tipo: "INVENTARIO", quantidade: 2, almoxarifado: "central" };
     expect((await chamar("/movimentacoes", { cookie, corpo: mov })).status).toBe(201);
     await chamar(`/usuarios/${id}`, { comoAdmin: true, metodo: "PATCH", corpo: { perfil: "CONSULTA" } });
     expect((await chamar("/movimentacoes", { cookie, corpo: mov })).status).toBe(403);

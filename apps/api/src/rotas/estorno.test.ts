@@ -27,8 +27,9 @@ afterAll(() => new Promise<void>((r) => servidor.close(() => r())));
 async function lancar(corpo: Record<string, unknown>): Promise<string> {
   const r = await fetch(`${base}/movimentacoes`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "X-Usuario-Teste": "u-operador" },
-    body: JSON.stringify(corpo),
+    // Inventário de Operador ficaria pendente (RN11): os inventários daqui são do Admin.
+    headers: { "Content-Type": "application/json", "X-Usuario-Teste": corpo.tipo === "INVENTARIO" ? "u-admin" : "u-operador" },
+    body: JSON.stringify({ almoxarifado: "central", ...corpo }),
   });
   expect(r.status).toBe(201);
   return (await r.json()).movimentacao.id;

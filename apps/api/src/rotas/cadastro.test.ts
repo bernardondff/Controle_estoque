@@ -86,7 +86,7 @@ describe("cadastro de itens (RN04, RN08)", () => {
 
   it("edita cadastro e mínimo; a situação segue o novo mínimo", async () => {
     await prisma.movimentacao.create({
-      data: { itemCodigo: "ALM000401", tipo: "INVENTARIO", quantidade: 3, saldoAnterior: 0, saldoPosterior: 3, usuarioId: "u-admin", motivo: "Inventário" },
+      data: { itemCodigo: "ALM000401", tipo: "INVENTARIO", quantidade: 3, saldoAnterior: 0, saldoPosterior: 3, usuarioId: "u-admin", motivo: "Inventário", almoxarifadoId: "central" },
     });
     const r = await pedir("PATCH", "/itens/ALM000401", { estoqueMinimo: 3, descricao: "Isolador\nmodelo X" });
     expect(r.status).toBe(200);

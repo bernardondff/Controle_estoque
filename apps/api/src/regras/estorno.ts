@@ -9,7 +9,10 @@ import { formatarDataHora } from "./historico.js";
  *   saída de 2 (5 → 3)      → estorno +2
  *   entrada de 4 (1 → 5)    → estorno −4 (recusado se o saldo de agora ficar negativo, RN01)
  *   inventário 8 → 7        → estorno +1
+ *   transferência de 3      → estorno devolve 3 do destino para a origem (recusado se o destino não tiver)
  * Decisões de 08/12/2026: inventário pode ser estornado; item fora de uso não (voltar a usar antes).
+ * Pedido pendente ou rejeitado não alterou o saldo: não há o que estornar (rejeitar é a forma de desfazer).
+ * Pedido aprovado: a variação é a do momento da aprovação.
  */
 
 export const MOTIVO_ESTORNO_MAXIMO = 200;
@@ -22,30 +25,40 @@ export const esquemaEstorno = z.object({
     .max(MOTIVO_ESTORNO_MAXIMO, { error: `Motivo: no máximo ${MOTIVO_ESTORNO_MAXIMO} caracteres.` }),
 });
 
-export type TipoMovimentacao = "ENTRADA" | "SAIDA" | "INVENTARIO" | "ESTORNO";
+export type TipoMovimentacao = "ENTRADA" | "SAIDA" | "INVENTARIO" | "ESTORNO" | "TRANSFERENCIA";
 
 export interface Original {
   tipo: TipoMovimentacao;
+  /** Saldo da origem antes e depois (num pedido aprovado, os do momento da aprovação). */
   saldoAnterior: number;
   saldoPosterior: number;
   dataHora: Date;
 }
 
-/** Por que o lançamento não pode ser estornado, ou null se pode. */
-export function impedimentoDoEstorno(original: Original, jaEstornado: boolean): "e-estorno" | "ja-estornado" | "sem-diferenca" | null {
+export type Impedimento = "e-estorno" | "nao-vale" | "ja-estornado" | "sem-diferenca";
+
+/** Por que o lançamento não pode ser estornado, ou null se pode. `vale`: alterou o saldo (RN13). */
+export function impedimentoDoEstorno(original: Original, jaEstornado: boolean, vale = true): Impedimento | null {
   if (original.tipo === "ESTORNO") return "e-estorno";
+  if (!vale) return "nao-vale";
   if (jaEstornado) return "ja-estornado";
   if (original.saldoPosterior === original.saldoAnterior) return "sem-diferenca";
   return null;
 }
 
-/** Saldo depois do estorno, ou null se ficaria negativo (RN01). */
+/** Saldo da origem depois do estorno, ou null se ficaria negativo (RN01). */
 export function saldoAposEstorno(original: Original, saldoAtual: number): number | null {
   const s = saldoAtual - (original.saldoPosterior - original.saldoAnterior);
   return s < 0 ? null : s;
 }
 
+/** Estorno de transferência: saldo do destino depois de devolver, ou null se ficaria negativo (RN01). */
+export function destinoAposEstorno(quantidade: number, saldoDestino: number): number | null {
+  return saldoDestino < quantidade ? null : saldoDestino - quantidade;
+}
+
 const NOME_DO_TIPO: Record<TipoMovimentacao, string> = {
+  TRANSFERENCIA: "da transferência",
   SAIDA: "da saída",
   ENTRADA: "da entrada",
   INVENTARIO: "do inventário",

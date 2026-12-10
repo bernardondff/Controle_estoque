@@ -6,7 +6,7 @@ import { compararOS, normalizarNumeroOS, podeMudarStatus, type FiltrosOS, type N
 import { urlFoto } from "./estoque.js";
 
 export interface OSResumo extends OSVista {
-  pecas: number; // peças retiradas para a OS (saídas não estornadas)
+  pecas: number; // peças retiradas para a OS (saídas que valem, não estornadas)
 }
 
 export async function consultarOS(f: FiltrosOS): Promise<{ ordens: OSResumo[]; contagem: Record<StatusOS, number> }> {
@@ -26,7 +26,10 @@ export async function fichaOS(numeroTexto: string) {
   const os = await buscarOS(numero);
   if (!os) return null;
   const movs = await movimentacoesDaOS(numero);
-  const pecas = movs.filter((m) => m.tipo === "SAIDA" && !m.estornada).reduce((s, m) => s + m.quantidade, 0);
+  // Só saídas que valem: pedido pendente ou rejeitado não conta (RN13).
+  const pecas = movs
+    .filter((m) => m.tipo === "SAIDA" && !m.estornada && (m.situacao === null || m.situacao === "aprovada"))
+    .reduce((s, m) => s + m.quantidade, 0);
   return {
     os: { ...os, pecas },
     movimentacoes: movs.map(({ item: { fotoPrincipal, ...item }, ...m }) => ({

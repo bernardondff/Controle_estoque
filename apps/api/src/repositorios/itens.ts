@@ -13,6 +13,9 @@ export interface ItemResumo {
   categoria: "EST" | "MNT";
   etiquetaMnt: string | null;
   estoqueMinimo: number;
+  pontoReposicao: number;
+  estoqueMaximo: number;
+  exigeAprovacao: boolean;
   local: string | null;
   fotoPrincipal: string | null; // caminho relativo à pasta de uploads
 }
@@ -27,19 +30,6 @@ export async function listarItensAtivos(): Promise<ItemResumo[]> {
     ...item,
     fotoPrincipal: fotos[0]?.caminho ?? null,
   }));
-}
-
-/**
- * Saldo atual de cada item = saldo_posterior da movimentação mais recente.
- * Itens sem movimentação não aparecem no mapa (saldo 0).
- */
-export async function saldosAtuais(): Promise<Map<string, number>> {
-  const ultimas = await prisma.movimentacao.findMany({
-    orderBy: { dataHora: "desc" },
-    distinct: ["itemCodigo"],
-    select: { itemCodigo: true, saldoPosterior: true },
-  });
-  return new Map(ultimas.map((m) => [m.itemCodigo, m.saldoPosterior]));
 }
 
 export interface ItemDetalhe extends Omit<ItemResumo, "fotoPrincipal"> {
@@ -125,6 +115,9 @@ export interface DadosItem {
   categoria: "EST" | "MNT";
   etiquetaMnt?: string | null;
   estoqueMinimo: number;
+  pontoReposicao: number;
+  estoqueMaximo: number;
+  exigeAprovacao: boolean;
   local?: string | null;
 }
 

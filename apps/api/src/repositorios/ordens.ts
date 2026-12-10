@@ -1,4 +1,5 @@
 import { prisma } from "./prisma.js";
+import { movimentacoesComOS, saidasComOS } from "./movimentacoes.js";
 import type { NovaOS, PrioridadeOS, StatusOS } from "../regras/ordens.js";
 
 export interface OSVista {
@@ -50,19 +51,15 @@ export async function gravarStatus(numero: string, status: StatusOS): Promise<OS
 }
 
 /**
- * Peças retiradas por OS: soma das saídas com o mesmo nº, descontando as estornadas.
- * Comparação sem diferença de maiúsculas (o campo OS da saída é digitado livremente).
+ * Peças retiradas por OS: soma das saídas que valem com o mesmo nº, descontando as estornadas
+ * (pedido pendente ou rejeitado não conta). Comparação sem diferença de maiúsculas.
  */
 export async function pecasPorOS(numeros: string[]): Promise<Map<string, number>> {
   const r = new Map<string, number>();
   if (!numeros.length) return r;
-  const saidas = await prisma.movimentacao.findMany({
-    where: { tipo: "SAIDA", os: { not: null }, estorno: { is: null } },
-    select: { os: true, quantidade: true },
-  });
   const procurados = new Set(numeros);
-  for (const s of saidas) {
-    const n = s.os!.trim().toUpperCase();
+  for (const s of await saidasComOS()) {
+    const n = s.os.trim().toUpperCase();
     if (procurados.has(n)) r.set(n, (r.get(n) ?? 0) + s.quantidade);
   }
   return r;
@@ -70,22 +67,5 @@ export async function pecasPorOS(numeros: string[]): Promise<Map<string, number>
 
 /** Movimentações (saídas e seus estornos) ligadas a uma OS, da mais recente para a mais antiga. */
 export async function movimentacoesDaOS(numero: string) {
-  const movs = await prisma.movimentacao.findMany({
-    where: { os: { not: null } },
-    orderBy: [{ dataHora: "desc" }, { id: "desc" }],
-    include: {
-      usuario: { select: { id: true, nome: true } },
-      estorno: { select: { id: true } },
-      item: {
-        select: { codigo: true, nome: true, fotos: { orderBy: { ordem: "asc" }, take: 1, select: { caminho: true } } },
-      },
-    },
-  });
-  return movs
-    .filter((m) => m.os!.trim().toUpperCase() === numero)
-    .map(({ usuarioId: _u, estorno, item: { fotos, ...item }, ...m }) => ({
-      ...m,
-      estornada: !!estorno,
-      item: { ...item, fotoPrincipal: fotos[0]?.caminho ?? null },
-    }));
+  return (await movimentacoesComOS()).filter((m) => m.os!.trim().toUpperCase() === numero);
 }

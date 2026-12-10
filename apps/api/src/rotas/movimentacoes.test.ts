@@ -24,11 +24,12 @@ beforeAll(async () => {
 
 afterAll(() => new Promise<void>((r) => servidor.close(() => r())));
 
-function enviar(corpo: unknown, usuario = "u-operador") {
+// Inventário de quem não é Administrador fica pendente (RN11): os inventários daqui são do Admin.
+function enviar(corpo: Record<string, unknown>, usuario = corpo.tipo === "INVENTARIO" ? "u-admin" : "u-operador") {
   return fetch(`${base}/movimentacoes`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Usuario-Teste": usuario },
-    body: JSON.stringify(corpo),
+    body: JSON.stringify({ almoxarifado: "central", ...corpo }),
   });
 }
 
@@ -48,7 +49,11 @@ describe("POST /api/movimentacoes", () => {
     expect(r.status).toBe(201);
     const corpo = await r.json();
     expect(corpo).toMatchObject({ saldo: 5, situacao: "ok" });
-    expect(corpo.movimentacao).toMatchObject({ saldoAnterior: 0, saldoPosterior: 5, motivo: "Inventário", usuario: { id: "u-operador" } });
+    expect(corpo.movimentacao).toMatchObject({
+      saldoAnterior: 0, saldoPosterior: 5, motivo: "Inventário", usuario: { id: "u-admin" },
+      almoxarifado: { id: "central", nome: "Almoxarifado central" }, situacao: null,
+    });
+    expect(corpo.pendente).toBe(false);
     expect(corpo.alerta).toBeUndefined();
   });
 
@@ -106,6 +111,7 @@ describe("POST /api/movimentacoes", () => {
     expect(status).toEqual([201, 201, 201, 409, 409, 409]);
     const ultima = await prisma.movimentacao.findFirst({ where: { itemCodigo: "ALM000204" }, orderBy: { dataHora: "desc" } });
     expect(ultima?.saldoPosterior).toBe(0);
+    expect((await (await fetch(`${base}/itens/ALM000204`, { headers: { "X-Usuario-Teste": "u-consulta" } })).json()).item.saldo).toBe(0);
     const movs = await prisma.movimentacao.findMany({ where: { itemCodigo: "ALM000204" }, orderBy: { dataHora: "asc" } });
     // cada lançamento parte do saldo do anterior
     for (let k = 1; k < movs.length; k++) expect(movs[k].saldoAnterior).toBe(movs[k - 1].saldoPosterior);

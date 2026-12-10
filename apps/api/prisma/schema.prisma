@@ -1,5 +1,6 @@
 // Modelo de dados — CLAUDE.md §5.
-// O saldo NÃO é coluna: vem das movimentações (saldo_posterior da mais recente).
+// O saldo NÃO é coluna: é calculado das movimentações que valem, por item e almoxarifado
+// (atualização Storeroom, 10/12/2026). Pedido aprovado vale a partir da aprovação.
 // SQLite no esboço; para PostgreSQL basta trocar o provider e a URL (prisma.config.ts).
 
 generator client {
@@ -21,6 +22,7 @@ enum TipoMovimentacao {
   SAIDA
   INVENTARIO
   ESTORNO
+  TRANSFERENCIA
 }
 
 enum Perfil {
@@ -37,6 +39,9 @@ model Item {
   categoria     Categoria
   etiquetaMnt   String?   @map("etiqueta_mnt")
   estoqueMinimo Int       @default(0) @map("estoque_minimo")
+  pontoReposicao Int      @default(0) @map("ponto_reposicao") // 0 = não definido
+  estoqueMaximo Int       @default(0) @map("estoque_maximo") // 0 = não definido
+  exigeAprovacao Boolean  @default(false) @map("exige_aprovacao") // RF17: saída e transferência pendentes até o Admin decidir
   local         String?
   ativo         Boolean   @default(true)
   criadoEm      DateTime  @default(now()) @map("criado_em")
@@ -78,10 +83,49 @@ model Movimentacao {
   estornoDe      String?          @unique @map("estorno_de") // um lançamento só pode ser estornado uma vez
   original       Movimentacao?    @relation("Estorno", fields: [estornoDe], references: [id])
   estorno        Movimentacao?    @relation("Estorno")
+  // Almoxarifado da movimentação (na transferência, a origem). saldo_anterior/posterior são deste almoxarifado.
+  almoxarifadoId        String        @map("almoxarifado_id")
+  almoxarifado          Almoxarifado  @relation("Origem", fields: [almoxarifadoId], references: [id])
+  almoxarifadoDestinoId String?       @map("almoxarifado_destino_id") // só na transferência
+  almoxarifadoDestino   Almoxarifado? @relation("Destino", fields: [almoxarifadoDestinoId], references: [id])
+  // RN11: nasceu exigindo aprovação. Sem registro em `aprovacoes` = pendente (não altera o saldo).
+  pendente              Boolean       @default(false)
+  aprovacao             Aprovacao?
 
   @@index([itemCodigo, dataHora])
   @@index([dataHora])
+  @@index([pendente])
   @@map("movimentacoes")
+}
+
+// Local de estoque (central, base regional, veículo de equipe...). Desativar, nunca apagar.
+model Almoxarifado {
+  id       String   @id // slug do nome: central, veiculo-equipe-norte
+  nome     String
+  ativo    Boolean  @default(true)
+  criadoEm DateTime @default(now()) @map("criado_em")
+
+  movimentacoes        Movimentacao[] @relation("Origem")
+  movimentacoesDestino Movimentacao[] @relation("Destino")
+
+  @@map("almoxarifados")
+}
+
+// Decisão do Administrador sobre uma movimentação pendente (RN13). A movimentação original não muda.
+// saldo_anterior/posterior: do almoxarifado no momento da aprovação (o efeito real; null se rejeitada).
+model Aprovacao {
+  movimentacaoId String       @id @map("movimentacao_id")
+  movimentacao   Movimentacao @relation(fields: [movimentacaoId], references: [id])
+  aprovada       Boolean
+  motivoRejeicao String?      @map("motivo_rejeicao")
+  usuarioId      String       @map("usuario_id")
+  usuario        Usuario      @relation(fields: [usuarioId], references: [id])
+  dataHora       DateTime     @map("data_hora")
+  saldoAnterior  Int?         @map("saldo_anterior")
+  saldoPosterior Int?         @map("saldo_posterior")
+
+  @@index([dataHora])
+  @@map("aprovacoes")
 }
 
 model Estacao {
@@ -106,6 +150,7 @@ model Usuario {
   criadoEm         DateTime       @default(now()) @map("criado_em")
   atualizadoEm     DateTime       @updatedAt @map("atualizado_em")
   movimentacoes    Movimentacao[]
+  aprovacoes       Aprovacao[]
   sessoes          Sessao[]
   ordensServico    OrdemServico[]
 

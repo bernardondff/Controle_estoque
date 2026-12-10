@@ -54,10 +54,10 @@ describe("GET /api/os", () => {
     // Saída para a OS (digitada em minúsculas) e uma estornada, que não conta.
     await prisma.movimentacao.createMany({
       data: [
-        { id: "e1", itemCodigo: "ALM000401", tipo: "ENTRADA", quantidade: 10, saldoAnterior: 0, saldoPosterior: 10, usuarioId: "u-operador", motivo: "Compra / recebimento", dataHora: new Date("2026-12-06T10:00:00Z") },
-        { id: "s1", itemCodigo: "ALM000401", tipo: "SAIDA", quantidade: 2, saldoAnterior: 10, saldoPosterior: 8, usuarioId: "u-operador", motivo: "Manutenção corretiva", estacao: "ERP-202", os: " os-2026-0002 ", dataHora: new Date("2026-12-06T11:00:00Z") },
-        { id: "s2", itemCodigo: "ALM000401", tipo: "SAIDA", quantidade: 3, saldoAnterior: 8, saldoPosterior: 5, usuarioId: "u-operador", motivo: "Manutenção corretiva", estacao: "ERP-202", os: "OS-2026-0002", dataHora: new Date("2026-12-06T12:00:00Z") },
-        { id: "x2", itemCodigo: "ALM000401", tipo: "ESTORNO", quantidade: 3, saldoAnterior: 5, saldoPosterior: 8, usuarioId: "u-admin", motivo: "Engano", estacao: "ERP-202", os: "OS-2026-0002", estornoDe: "s2", dataHora: new Date("2026-12-06T13:00:00Z") },
+        { id: "e1", itemCodigo: "ALM000401", tipo: "ENTRADA", quantidade: 10, saldoAnterior: 0, saldoPosterior: 10, usuarioId: "u-operador", almoxarifadoId: "central", motivo: "Compra / recebimento", dataHora: new Date("2026-12-06T10:00:00Z") },
+        { id: "s1", itemCodigo: "ALM000401", tipo: "SAIDA", quantidade: 2, saldoAnterior: 10, saldoPosterior: 8, usuarioId: "u-operador", almoxarifadoId: "central", motivo: "Manutenção corretiva", estacao: "ERP-202", os: " os-2026-0002 ", dataHora: new Date("2026-12-06T11:00:00Z") },
+        { id: "s2", itemCodigo: "ALM000401", tipo: "SAIDA", quantidade: 3, saldoAnterior: 8, saldoPosterior: 5, usuarioId: "u-operador", almoxarifadoId: "central", motivo: "Manutenção corretiva", estacao: "ERP-202", os: "OS-2026-0002", dataHora: new Date("2026-12-06T12:00:00Z") },
+        { id: "x2", itemCodigo: "ALM000401", tipo: "ESTORNO", quantidade: 3, saldoAnterior: 5, saldoPosterior: 8, usuarioId: "u-admin", almoxarifadoId: "central", motivo: "Engano", estacao: "ERP-202", os: "OS-2026-0002", estornoDe: "s2", dataHora: new Date("2026-12-06T13:00:00Z") },
       ],
     });
     const r = await chamar("GET", "/os", "u-consulta");

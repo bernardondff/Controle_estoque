@@ -10,6 +10,7 @@ import { montarCsv } from "../regras/csv.js";
 import { fimDoDia, formatarDataHora, inicioDoDia, type FiltrosHistorico } from "../regras/historico.js";
 import { extrairCodigoAlm } from "../regras/leitura.js";
 import { listarItensComSaldo, urlFoto } from "./estoque.js";
+import { listarAlmoxarifados } from "./saldos.js";
 
 /** Limite de linhas de um CSV (10 mil movimentações/ano, CLAUDE.md §10: sobra folga). */
 export const LIMITE_EXPORTACAO = 100_000;
@@ -42,6 +43,8 @@ async function montarFiltro(f: FiltrosHistorico): Promise<FiltroConsulta> {
     os: f.os,
     usuarioId: f.usuario,
     tipo: f.tipo,
+    almoxarifadoId: f.almoxarifado,
+    situacao: f.situacao,
   };
 }
 
@@ -61,30 +64,47 @@ const ROTULO_TIPO: Record<MovimentacaoVista["tipo"], string> = {
   SAIDA: "Saída",
   INVENTARIO: "Inventário",
   ESTORNO: "Estorno",
+  TRANSFERENCIA: "Transferência",
 };
+
+const ROTULO_PEDIDO = { pendente: "Aguardando aprovação", aprovada: "Aprovada", rejeitada: "Rejeitada" } as const;
+
+/** Variação no saldo total: transferência não muda; pedido pendente ou rejeitado não alterou nada. */
+function variacaoTotal(m: MovimentacaoVista): number | null {
+  if (m.situacao === "pendente" || m.situacao === "rejeitada") return null;
+  if (m.tipo === "TRANSFERENCIA" || (m.tipo === "ESTORNO" && m.almoxarifadoDestino)) return 0;
+  return m.saldoPosterior - m.saldoAnterior;
+}
 
 /** CSV das movimentações do filtro (sem paginação), do mais recente ao mais antigo. */
 export async function csvMovimentacoes(f: FiltrosHistorico): Promise<{ csv: string; truncado: boolean }> {
   const { total, linhas } = await consultarMovimentacoes(await montarFiltro(f), 0, LIMITE_EXPORTACAO);
   const csv = montarCsv(
     [
-      "Data/hora", "Tipo", "Código", "Item", "Quantidade", "Variação", "Saldo anterior", "Saldo posterior",
-      "Estação / origem", "OS / NF", "Motivo", "Observação", "Usuário", "Estornada", "Estorno de", "ID",
+      "Data/hora", "Tipo", "Código", "Item", "Almoxarifado", "Destino", "Quantidade", "Variação no total",
+      "Saldo anterior (almox.)", "Saldo posterior (almox.)", "Estação / origem", "OS / NF", "Motivo", "Observação",
+      "Usuário", "Situação", "Decidido por", "Decidido em", "Motivo da rejeição", "Estornada", "Estorno de", "ID",
     ],
     linhas.map((m) => [
       formatarDataHora(m.dataHora),
       ROTULO_TIPO[m.tipo],
       m.item.codigo,
       m.item.nome,
+      m.almoxarifado.nome,
+      m.almoxarifadoDestino?.nome,
       m.quantidade,
-      m.saldoPosterior - m.saldoAnterior,
-      m.saldoAnterior,
-      m.saldoPosterior,
+      variacaoTotal(m),
+      m.situacao === "pendente" || m.situacao === "rejeitada" ? null : m.saldoAnterior,
+      m.situacao === "pendente" || m.situacao === "rejeitada" ? null : m.saldoPosterior,
       m.estacao,
       m.os,
       m.motivo,
       m.observacao,
       m.usuario.nome,
+      m.situacao ? ROTULO_PEDIDO[m.situacao] : "Sem aprovação",
+      m.aprovacao?.usuario.nome,
+      m.aprovacao ? formatarDataHora(m.aprovacao.dataHora) : null,
+      m.aprovacao?.motivoRejeicao,
       m.estornada ? "Sim" : "Não",
       m.estornoDe,
       m.id,
@@ -93,15 +113,27 @@ export async function csvMovimentacoes(f: FiltrosHistorico): Promise<{ csv: stri
   return { csv, truncado: total > linhas.length };
 }
 
-const ROTULO_SITUACAO = { ok: "OK", critico: "Crítico", zerado: "Zerado" } as const;
+const ROTULO_SITUACAO = {
+  ok: "Em estoque", critico: "Crítico", zerado: "Zerado", repor: "Repor", excesso: "Acima do máximo",
+} as const;
 
-/** CSV do saldo atual dos itens de estoque (EST). */
+/** CSV do saldo atual dos itens de estoque (EST), com uma coluna por almoxarifado. */
 export async function csvSaldo(): Promise<string> {
-  const itens = await listarItensComSaldo({ categoria: "EST" });
+  const [itens, almoxarifados] = await Promise.all([listarItensComSaldo({ categoria: "EST" }), listarAlmoxarifados()]);
+  // Ativos sempre; desativados só se algum item ainda tiver saldo lá.
+  const colunas = almoxarifados.filter((a) => a.ativo || itens.some((i) => i.saldosPorAlmoxarifado.some((l) => l.almoxarifadoId === a.id)));
+  const nivel = (n: number) => (n > 0 ? n : null);
   return montarCsv(
-    ["Código", "Item", "Descrição", "Local", "Estoque mínimo", "Saldo", "Situação"],
+    [
+      "Código", "Item", "Descrição", "Local",
+      ...colunas.map((a) => `Saldo — ${a.nome}${a.ativo ? "" : " (desativado)"}`),
+      "Saldo total", "Reservado", "Mínimo", "Ponto de reposição", "Máximo", "Situação", "Exige aprovação",
+    ],
     itens.map((i) => [
-      i.codigo, i.nome, i.descricao, i.local, i.estoqueMinimo, i.saldo, i.situacao ? ROTULO_SITUACAO[i.situacao] : null,
+      i.codigo, i.nome, i.descricao, i.local,
+      ...colunas.map((a) => i.saldosPorAlmoxarifado.find((l) => l.almoxarifadoId === a.id)?.saldo ?? 0),
+      i.saldoTotal, i.reservadoTotal, nivel(i.estoqueMinimo), nivel(i.pontoReposicao), nivel(i.estoqueMaximo),
+      i.situacao ? ROTULO_SITUACAO[i.situacao] : null, i.exigeAprovacao ? "Sim" : "Não",
     ]),
   );
 }

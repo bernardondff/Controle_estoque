@@ -4,6 +4,8 @@ Contexto completo do projeto para o Claude Code. Leia este arquivo inteiro antes
 Fonte de verdade do projeto: documento "Projeto — Sistema de Controle de Estoque do Almoxarifado (Telemetria)".
 Última atualização: 08/12/2026.
 
+> **Atualização de 10/12/2026 (funções no estilo Storeroom):** leia também [ATUALIZACAO-STOREROOM.md](ATUALIZACAO-STOREROOM.md) — vários almoxarifados, transferência, aprovação, três níveis de estoque e relatórios. Onde houver conflito, a atualização prevalece (RN07 e o cálculo do saldo da §5 foram substituídos).
+
 ---
 
 ## 1. O que é o sistema

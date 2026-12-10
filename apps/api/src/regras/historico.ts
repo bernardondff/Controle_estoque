@@ -72,7 +72,19 @@ export const esquemaFiltrosHistorico = z
     usuario: texto(64, "Usuário"),
     tipo: z.preprocess(
       vazio,
-      z.enum(["ENTRADA", "SAIDA", "INVENTARIO", "ESTORNO"], { error: "Use ENTRADA, SAIDA, INVENTARIO ou ESTORNO." }).optional(),
+      z
+        .enum(["ENTRADA", "SAIDA", "TRANSFERENCIA", "INVENTARIO", "ESTORNO"], {
+          error: "Use ENTRADA, SAIDA, TRANSFERENCIA, INVENTARIO ou ESTORNO.",
+        })
+        .optional(),
+    ),
+    almoxarifado: z.preprocess(
+      (v) => (typeof v === "string" ? v.trim().toLowerCase() || undefined : v),
+      z.string().max(60, { error: "Almoxarifado inválido." }).optional(),
+    ),
+    situacao: z.preprocess(
+      vazio,
+      z.enum(["pendente", "aprovada", "rejeitada"], { error: "Use pendente, aprovada ou rejeitada." }).optional(),
     ),
     pagina: inteiro(1, 100000, 1, "Página"),
     porPagina: inteiro(1, POR_PAGINA_MAXIMO, POR_PAGINA_PADRAO, "Itens por página"),

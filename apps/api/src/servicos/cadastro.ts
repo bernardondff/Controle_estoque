@@ -12,6 +12,7 @@ import {
 } from "../repositorios/itens.js";
 import {
   ajustarPorCategoria,
+  erroDosNiveis,
   formatarCodigo,
   MAXIMO_FOTOS,
   nomesParecidos,
@@ -57,7 +58,8 @@ export async function cadastrarItem(dados: NovoItem): Promise<string> {
 export type ResultadoEdicao =
   | { tipo: "ok" }
   | { tipo: "nao-encontrado" }
-  | { tipo: "categoria-travada"; movimentacoes: number };
+  | { tipo: "categoria-travada"; movimentacoes: number }
+  | { tipo: "niveis-invalidos"; campo: string; mensagem: string };
 
 export async function editarItem(codigo: string, dados: EdicaoItem): Promise<ResultadoEdicao> {
   const atual = await buscarItem(codigo);
@@ -69,7 +71,15 @@ export async function editarItem(codigo: string, dados: EdicaoItem): Promise<Res
     const movimentacoes = await contarMovimentacoesDoItem(codigo);
     if (movimentacoes > 0) return { tipo: "categoria-travada", movimentacoes };
   }
-  await atualizarItem(codigo, ajustarPorCategoria(dados, categoria));
+  const ajustado = ajustarPorCategoria(dados, categoria);
+  // RN17 sobre o resultado: o que veio no PATCH mais o que já estava gravado.
+  const erro = erroDosNiveis({
+    estoqueMinimo: ajustado.estoqueMinimo ?? atual.estoqueMinimo,
+    pontoReposicao: ajustado.pontoReposicao ?? atual.pontoReposicao,
+    estoqueMaximo: ajustado.estoqueMaximo ?? atual.estoqueMaximo,
+  });
+  if (erro) return { tipo: "niveis-invalidos", ...erro };
+  await atualizarItem(codigo, ajustado);
   return { tipo: "ok" };
 }
 

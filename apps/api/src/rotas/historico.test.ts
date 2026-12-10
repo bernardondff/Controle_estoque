@@ -15,7 +15,7 @@ const mov = (
   extra: Pick<Prisma.MovimentacaoCreateManyInput, "tipo"> & Partial<Prisma.MovimentacaoCreateManyInput>,
 ): Prisma.MovimentacaoCreateManyInput => ({
   id, itemCodigo, dataHora: new Date(dataHora), usuarioId: "u-operador", saldoAnterior: 0, saldoPosterior: 0,
-  quantidade: 1, motivo: "Outro", ...extra,
+  quantidade: 1, motivo: "Outro", almoxarifadoId: "central", ...extra,
 });
 
 beforeAll(async () => {
@@ -120,24 +120,26 @@ describe("exportação CSV", () => {
     expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
     const linhas = new TextDecoder().decode(bytes).replace(/^﻿/, "").trimEnd().split("\r\n");
     expect(linhas[0]).toBe(
-      "Data/hora;Tipo;Código;Item;Quantidade;Variação;Saldo anterior;Saldo posterior;Estação / origem;OS / NF;Motivo;Observação;Usuário;Estornada;Estorno de;ID",
+      "Data/hora;Tipo;Código;Item;Almoxarifado;Destino;Quantidade;Variação no total;Saldo anterior (almox.);Saldo posterior (almox.);" +
+        "Estação / origem;OS / NF;Motivo;Observação;Usuário;Situação;Decidido por;Decidido em;Motivo da rejeição;Estornada;Estorno de;ID",
     );
     expect(linhas).toHaveLength(3);
     expect(linhas[1]).toBe(
-      `08/12/2026 09:00;Saída;ALM000301;PEPERL FUCHS;2;-2;5;3;ERP-123;OS-2026-0456;Manutenção corretiva;"'=SOMA(1;2) ""teste""";Admin teste;Não;;m2`,
+      `08/12/2026 09:00;Saída;ALM000301;PEPERL FUCHS;Almoxarifado central;;2;-2;5;3;ERP-123;OS-2026-0456;Manutenção corretiva;"'=SOMA(1;2) ""teste""";Admin teste;Sem aprovação;;;;Não;;m2`,
     );
     expect(linhas[2]).toMatch(/^07\/12\/2026 23:30;Inventário;ALM000301;/);
   });
 
-  it("saldo: só itens de estoque, com situação por extenso", async () => {
+  it("saldo: só itens de estoque, uma coluna por almoxarifado, níveis e situação por extenso", async () => {
+    await prisma.almoxarifado.create({ data: { id: "veiculo-norte", nome: "Veículo Norte" } });
     const r = await get("/exportar/saldo.csv");
     expect(r.headers.get("content-disposition")).toMatch(/filename="saldo-/);
     const linhas = (await r.text()).replace(/^﻿/, "").trimEnd().split("\r\n");
     expect(linhas).toEqual([
-      "Código;Item;Descrição;Local;Estoque mínimo;Saldo;Situação",
-      "ALM000301;PEPERL FUCHS;;;1;3;OK",
-      "ALM000302;PEPPERL FUCHS;;;0;4;OK",
-      'ALM000303;SENSOR DE PRESSÃO 0-10BAR;;"Prat. A; nível 2";0;2;OK',
+      "Código;Item;Descrição;Local;Saldo — Almoxarifado central;Saldo — Veículo Norte;Saldo total;Reservado;Mínimo;Ponto de reposição;Máximo;Situação;Exige aprovação",
+      "ALM000301;PEPERL FUCHS;;;3;0;3;0;1;;;Em estoque;Não",
+      "ALM000302;PEPPERL FUCHS;;;4;0;4;0;;;;Em estoque;Não",
+      'ALM000303;SENSOR DE PRESSÃO 0-10BAR;;"Prat. A; nível 2";2;0;2;0;;;;Em estoque;Não',
     ]);
   });
 

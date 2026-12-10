@@ -13,7 +13,7 @@ beforeAll(async () => {
       { codigo: "ALM000004", numero: 4, nome: "INATIVO", categoria: "EST", ativo: false },
     ],
   });
-  const base = { usuarioId: "u1", motivo: "Teste" };
+  const base = { usuarioId: "u1", motivo: "Teste", almoxarifadoId: "central" };
   await prisma.movimentacao.createMany({
     data: [
       { ...base, itemCodigo: "ALM000001", tipo: "INVENTARIO", quantidade: 5, saldoAnterior: 0, saldoPosterior: 5, dataHora: new Date("2026-12-01T10:00:00Z") },
@@ -63,7 +63,7 @@ describe("fichaDoItem", () => {
     await prisma.movimentacao.createMany({
       data: Array.from({ length: 14 }, (_, k) => ({
         itemCodigo: "ALM000005", tipo: "ENTRADA" as const, quantidade: 1, saldoAnterior: k, saldoPosterior: k + 1,
-        usuarioId: "u1", motivo: "Compra / recebimento", dataHora: new Date(Date.UTC(2026, 10, k + 1)),
+        usuarioId: "u1", almoxarifadoId: "central", motivo: "Compra / recebimento", dataHora: new Date(Date.UTC(2026, 10, k + 1)),
       })),
     });
   });
