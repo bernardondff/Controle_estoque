@@ -19,7 +19,7 @@ export function Mais() {
         </li>
         <li><Link to="/relatorios"><BarChart3 className="icone" size={22} aria-hidden />Relatórios</Link></li>
         <li><Link to="/os"><ClipboardList className="icone" size={22} aria-hidden />Ordens de serviço</Link></li>
-        <li><Link to="/mnt"><Database className="icone" size={22} aria-hidden />Catálogo MNT</Link></li>
+        <li><Link to="/mnt"><Database className="icone" size={22} aria-hidden />MNT · Oracle</Link></li>
         {pode("ADMIN") && (
           <>
             <li><Link to="/cadastro"><SquarePlus className="icone" size={22} aria-hidden />Cadastro de itens</Link></li>

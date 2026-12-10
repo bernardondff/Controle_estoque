@@ -27,7 +27,7 @@ export function CatalogoMnt() {
   return (
     <>
       <div className="mnt-topo">
-        <h1 className="tela-titulo">Catálogo MNT</h1>
+        <h1 className="tela-titulo">MNT · Oracle</h1>
         <CampoBusca valor={busca} aoMudar={buscar} />
       </div>
       <p className="mnt-oracle">

@@ -553,7 +553,7 @@ function BlocoCategoria({ campos, setCampos, travada, erro }: PropsBloco & { tra
           {travada
             ? "A categoria não muda depois que o item tem movimentações."
             : campos.categoria === "MNT"
-              ? "Item MNT não tem saldo nem movimentação aqui: aparece só no Catálogo MNT, para identificação."
+              ? "Item MNT não tem saldo nem movimentação aqui: aparece só na aba MNT · Oracle, para identificação."
               : "Item de estoque: tem saldo, mínimo e movimentações."}
         </p>
       )}

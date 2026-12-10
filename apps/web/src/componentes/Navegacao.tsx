@@ -34,7 +34,7 @@ export function AbasDesktop() {
         </li>
         <li><NavLink to="/movimentacoes"><ArrowLeftRight className="icone" size={22} aria-hidden />Movimentações</NavLink></li>
         <li><NavLink to="/relatorios"><BarChart3 className="icone" size={22} aria-hidden />Relatórios</NavLink></li>
-        <li><NavLink to="/mnt"><Database className="icone" size={22} aria-hidden />Catálogo MNT</NavLink></li>
+        <li><NavLink to="/mnt"><Database className="icone" size={22} aria-hidden />MNT · Oracle</NavLink></li>
         {pode("ADMIN") && (
           <>
             <li className="a-direita"><NavLink to="/cadastro"><SquarePlus className="icone" size={22} aria-hidden />Cadastro</NavLink></li>

@@ -174,7 +174,7 @@ function Voltar({ mnt }: { mnt: boolean }) {
       }}
     >
       <ArrowLeft size={20} aria-hidden />
-      {mnt ? "Catálogo MNT" : "Estoque"}
+      {mnt ? "MNT · Oracle" : "Estoque"}
     </a>
   );
 }
